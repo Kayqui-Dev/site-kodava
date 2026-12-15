@@ -4,11 +4,30 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src/App.tsx",
+    "src/Brand.tsx",
+    "src/Contact.tsx",
+    "src/Work.tsx",
+    "src/crystal.ts",
+    "src/main.tsx",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "src/app",
+    "src/components",
+    "node_modules"
+  ]
 }
