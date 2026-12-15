@@ -1,0 +1,219 @@
+import { Brand, WhatsApp } from './Brand'
+import { Work, Compare } from './Work'
+import { Calculator, Questions, Contact, Footer } from './Contact'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ArrowDown, Rotate3d, X, Menu } from 'lucide-react'
+import { mountCrystal } from './crystal'
+
+const links = [
+  ['inicio', 'Início'],
+  ['projetos', 'Projetos'],
+  ['comparar', 'Antes e depois'],
+  ['simular', 'Simulador'],
+  ['duvidas', 'Dúvidas'],
+  ['contato', 'Contato'],
+]
+
+export function GlassMenu() {
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState('inicio'),
+    [raised, setRaised] = useState(false)
+  const header = useRef<HTMLElement>(null),
+    button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    let frame = 0
+    const sections = links.map(([id]) => document.getElementById(id))
+    const update = () => {
+      frame = 0
+      const end = document.documentElement.scrollHeight - innerHeight
+      const current = sections
+        .filter((s) => s && s.getBoundingClientRect().top <= innerHeight * 0.42)
+        .pop()
+      setActive(end > 0 && scrollY >= end - 5 ? 'contato' : current?.id || 'inicio')
+      setRaised(scrollY > 60)
+      header.current?.style.setProperty('--read', String(scrollY / Math.max(1, end)))
+    }
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    const close = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        button.current?.focus()
+      }
+    }
+    update()
+    window.addEventListener('scroll', queue, { passive: true })
+    window.addEventListener('resize', queue)
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('focusin', close)
+    header.current?.addEventListener('keydown', escape)
+    const h = header.current
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', queue)
+      window.removeEventListener('resize', queue)
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('focusin', close)
+      h?.removeEventListener('keydown', escape)
+    }
+  }, [])
+  return (
+    <header ref={header} className={raised ? 'raised' : ''}>
+      <div className="bar wrap">
+        <Brand />
+        <div className={'glass' + (open ? ' open' : '')}>
+          <button
+            ref={button}
+            type="button"
+            aria-controls="sections"
+            aria-expanded={open}
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <nav aria-label="Principal" id="sections">
+            {links.map(([id, title], i) => (
+              <a
+                key={id}
+                href={'#' + id}
+                style={{ '--i': i } as CSSProperties}
+                aria-current={active === id ? 'location' : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {title}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <WhatsApp compact />
+      </div>
+      <div className="progress" />
+    </header>
+  )
+}
+
+function Sculpture() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const [fallback, setFallback] = useState(false)
+  useEffect(() => {
+    const canvas = ref.current!
+    if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) {
+      setFallback(true)
+      return
+    }
+    return mountCrystal(canvas)
+  }, [])
+  return (
+    <div className="sculpture">
+      {fallback ? (
+        <img src="./k.png" width="320" height="320" alt="K azul da Kodava" />
+      ) : (
+        <button
+          className="turn"
+          type="button"
+          aria-label="Girar o K em 3D. Arraste ou use as setas. Home restaura a posição."
+        >
+          <canvas ref={ref} aria-hidden="true" />
+          <span className="turn-hint">
+            <Rotate3d size={20} />
+            Arraste para girar
+          </span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+export function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(' ').map((word, i) => (
+        <span key={i} className="word" style={{ '--i': i } as CSSProperties}>
+          {word}{' '}
+        </span>
+      ))}
+    </>
+  )
+}
+
+function Hero() {
+  return (
+    <section id="inicio" className="hero">
+      <picture>
+        <source media="(max-width: 760px)" srcSet="./sea-mobile.webp" />
+        <img
+          src="./sea.webp"
+          fetchPriority="high"
+          width="2400"
+          height="1500"
+          className="sea"
+          alt=""
+        />
+      </picture>
+      <div className="wrap stage">
+        <div className="pitch">
+          <h1>
+            <Words text="Sites que" />
+            <span className="editorial">
+              <Words text="trazem clientes." />
+            </span>
+          </h1>
+          <p>Criamos sites sob medida para pequenas empresas receberem pedidos pelo WhatsApp.</p>
+          <div className="actions">
+            <WhatsApp />
+            <a href="#projetos" className="explore">
+              Ver projetos <ArrowDown size={18} />
+            </a>
+          </div>
+        </div>
+        <Sculpture />
+      </div>
+      <div className="wrap edge">
+        <a href="#projetos">
+          <ArrowDown size={20} />
+          Role para explorar
+        </a>
+        <span>São Paulo, Brasil</span>
+      </div>
+    </section>
+  )
+}
+
+export function App() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries)
+          if (item.isIntersecting) {
+            item.target.classList.add('revealed')
+            io.unobserve(item.target)
+          }
+      },
+      { threshold: 0.2 },
+    )
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+  return (
+    <>
+      <a className="skip" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      <GlassMenu />
+      <main id="conteudo">
+        <Hero />
+        <Work />
+        <Compare />
+        <Calculator />
+        <Questions />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  )
+}
