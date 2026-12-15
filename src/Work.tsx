@@ -98,7 +98,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
     </div>
     <div className="caption" aria-live="polite" aria-atomic="true">
      <div key={index}><span>{project.type}</span><h3>{project.name}</h3></div>
-     <p>{project.work} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Visitar site <ArrowUpRight size={16}/></a>}</p>
+     <p>{project.work} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Ver site <ArrowUpRight size={16}/></a>}</p>
      <a className="reference" href="#contato" onClick={()=>onReference(project.name)}>Usar como referência <ArrowDownRight size={19}/></a>
     </div>
     <div className="strip">

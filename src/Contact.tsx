@@ -24,11 +24,11 @@ const questions = [
   ],
   [
     'Quanto tempo leva para ficar pronto?',
-    'FALTA INFORMAR o prazo de entrega. Consulte a Kodava sobre o seu projeto.',
+    'O prazo depende do tamanho do site. Na conversa pelo WhatsApp você recebe o prazo fechado do seu projeto antes de fechar.',
   ],
   [
     'Domínio e hospedagem estão incluídos?',
-    'FALTA INFORMAR se o orçamento cobre esses serviços e quanto custa a renovação.',
+    'Domínio e hospedagem são combinados no orçamento, com os valores de renovação explicados antes de fechar. Sem surpresa depois.',
   ],
 ]
 export function Questions() {

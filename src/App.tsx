@@ -174,7 +174,7 @@ function Hero() {
           <div className="offer">
           <p>Criamos sites sob medida para pequenas empresas receberem pedidos pelo WhatsApp.</p>
           <div className="actions">
-            <a className="cta" href="#contato">Montar pedido <ArrowDownRight size={20}/></a>
+            <a className="cta" target="_blank" rel="noreferrer" href="https://wa.me/5511919091969?text=Ol%C3%A1%2C%20Kodava!%20Quero%20um%20or%C3%A7amento%20para%20um%20site.">Pedir orçamento no WhatsApp <ArrowDownRight size={20}/></a>
             <a href="#projetos" className="explore">
               Ver projetos <ArrowDown size={18} />
             </a>
