@@ -10,5 +10,34 @@
   <link rel="icon" href="./k.png">
   <title>Kodava Solutions | Sites para pequenas empresas</title>
 </head>
-<body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<body>
+<div class="overture" hidden aria-hidden="true">
+ <svg viewBox="0 0 112 112" fill="currentColor">
+   <path d="M4 4h27v104H4z"/>
+   <path d="M30 50 70 4h33L30 89z"/>
+   <path d="M39 78 57 56l9-10 44 62H74L51 76l-8 9z"/>
+ </svg>
+ <div>Kodava <i>Solutions</i></div>
+ <span></span>
+</div>
+<script>
+(() => {
+ const intro = document.querySelector('.overture')
+ if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+ try { if (sessionStorage.kodavaIntro) return; sessionStorage.kodavaIntro = '1' } catch {}
+ intro.hidden = false
+ document.documentElement.classList.add('opening')
+ const events = new AbortController()
+ function closeIntro(event) {
+   events.abort()
+   intro.remove()
+   if (event) document.documentElement.classList.remove('opening')
+ }
+ for (const type of ['pointerdown','keydown','wheel','scroll']) {
+   window.addEventListener(type,closeIntro,{signal:events.signal,passive:true})
+ }
+ setTimeout(closeIntro,1450)
+})()
+</script>
+<div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>

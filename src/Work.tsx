@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft,
+  ArrowLeft, ArrowDownRight,
   ArrowRight,
   ChevronsLeftRight,
   Pause,
@@ -12,26 +12,7 @@ import {
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-const projects = [
-  {
-    name: 'BRUTUS',
-    type: 'Conceito para barbearia',
-    image: '01-hero',
-    alt: 'Página da barbearia BRUTUS com foto de um corte e chamada para agendar',
-  },
-  {
-    name: 'Empório Glass',
-    type: 'Vidraçaria',
-    image: 'emporioglass',
-    alt: 'Abertura do site da Empório Glass com destaque para o orçamento',
-  },
-  {
-    name: 'Açaí Puro',
-    type: 'Açaiteria',
-    image: 'acai-puro',
-    alt: 'Abertura em tons de roxo do site Açaí Puro',
-  },
-]
+import {projects} from './projects'
 const phrases = [
   'Sites sob medida',
   'Catálogos digitais',
@@ -79,131 +60,84 @@ function Ticker() {
   )
 }
 
-export function Work() {
-  const ref = useRef<HTMLElement>(null)
-  const [index, select] = useState(0)
-  const project = projects[index]
-  useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger)
-    const mm = gsap.matchMedia()
-    mm.add(
-      '(prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 650px)',
-      () => {
-        const layout = ref.current!
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: layout,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.28,
-            invalidateOnRefresh: true,
-          },
-          defaults: { ease: 'none' },
-        })
-        timeline
-          .to('.work-tools', { opacity: 0, y: -24, duration: 0.15 })
-          .to('.capture', { scale: 3.1, opacity: 0, duration: 0.51, ease: 'power1.in' }, 0)
-          .fromTo(
-            '.room',
-            { scale: 1, opacity: 0 },
-            { scale: 2.25, opacity: 0.74, duration: 0.44 },
-            0.16,
-          )
-          .to('.room', { opacity: 0, duration: 0.2 }, 0.6)
-          .fromTo(
-            '.cut',
-            { opacity: 0, scale: 1 },
-            { opacity: 0.46, scale: 1.25, duration: 0.39 },
-            0.61,
-          )
-          .fromTo(
-            '.film-copy .word',
-            { opacity: 0, y: 28 },
-            { opacity: 1, y: 0, stagger: 0.035, duration: 0.1 },
-            0.72,
-          )
-        ScrollTrigger.refresh()
-      },
-      ref,
-    )
-    return () => mm.revert()
-  }, [])
-  return (
-    <>
-      <Ticker />
-      <section id="projetos" className="work" ref={ref} aria-label="Projetos">
-        <div className="pinned">
-          <div className="wrap reel">
-            <div className="work-tools">
-              <h2 data-reveal>Projetos</h2>
-              <div className="pagination">
-                <button
-                  aria-label="Projeto anterior"
-                  onClick={() => select((index + projects.length - 1) % projects.length)}
-                >
-                  <ArrowLeft />
-                </button>
-                <button
-                  aria-label="Próximo projeto"
-                  onClick={() => select((index + 1) % projects.length)}
-                >
-                  <ArrowRight />
-                </button>
-              </div>
-            </div>
-            <div className="capture">
-              <img
-                key={project.name}
-                src={'./' + project.image + '.webp'}
-                alt={project.alt}
-                loading="lazy"
-                width="1440"
-                height="810"
-              />
-            </div>
-            <div className="work-tools caption" aria-live="polite">
-              <div>
-                <strong>{project.name}</strong>
-                <span>{project.type}</span>
-              </div>
-              <span>
-                {index + 1} / {projects.length}
-              </span>
-            </div>
-          </div>
-          <div className="film" aria-hidden="true">
-            <img
-              loading="lazy"
-              className="cut"
-              src="./fade-1200.webp"
-              alt=""
-              width="1200"
-              height="800"
-            />
-            <img
-              loading="lazy"
-              className="room"
-              src="./interior-1200.webp"
-              alt=""
-              width="1200"
-              height="800"
-            />
-            <div className="film-copy">
-              {'Da busca ao primeiro contato.'.split(' ').map((t) => (
-                <span key={t} className="word">
-                  {t}{' '}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  )
+export function Work({onReference}:{onReference:(name:string)=>void}) {
+ const [index,select]=useState(0)
+ const project=projects[index]
+ const pointer=useRef<{x:number,y:number}|null>(null)
+ const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)
+ return <>
+  <Ticker/>
+  <section id="projetos" className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
+  }}>
+   <div className="wrap reel">
+    <div className="work-tools">
+     <h2 data-reveal>Projetos</h2>
+     <div className="pagination">
+      <span>0{index+1} <i>/ 08</i></span>
+      <button aria-label="Projeto anterior" onClick={()=>next(-1)}><ArrowLeft/></button>
+      <button aria-label="Próximo projeto" onClick={()=>next(1)}><ArrowRight/></button>
+     </div>
+    </div>
+    <div className="capture" onPointerDown={e=>{
+      if(!e.isPrimary||e.button!==0)return
+      if(e.isTrusted)e.currentTarget.setPointerCapture(e.pointerId)
+      pointer.current={x:e.clientX,y:e.clientY}
+    }} onPointerUp={e=>{
+      if(!pointer.current||!e.isPrimary)return
+      const dx=e.clientX-pointer.current.x,dy=e.clientY-pointer.current.y
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)next(dx<0?1:-1)
+      pointer.current=null
+    }} onPointerCancel={()=>pointer.current=null}>
+      <figure key={index} className={project.screen||"photo"} data-project={index}>
+       <img draggable="false" src={project.image} alt={project.alt} loading="lazy" />
+       {index===1&&<figcaption>Capril Sparta</figcaption>}
+       {index===5&&<figcaption>Kodava</figcaption>}
+       {(index===1||index===5)&&<small>Capa ilustrada</small>}
+      </figure>
+    </div>
+    <div className="caption" aria-live="polite" aria-atomic="true">
+     <div key={index}><span>{project.type}</span><h3>{project.name}</h3></div>
+     <p>{project.work} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Visitar site <ArrowUpRight size={16}/></a>}</p>
+     <a className="reference" href="#contato" onClick={()=>onReference(project.name)}>Usar como referência <ArrowDownRight size={19}/></a>
+    </div>
+    <div className="strip">
+     {projects.map((p,i)=><button key={p.name} aria-label={p.name} title={p.name} aria-pressed={i===index} onClick={()=>select(i)}>
+       <img src={p.image} loading="lazy" alt=""/>
+     </button>)}
+    </div>
+   </div>
+  </section>
+  <Film/>
+ </>
+}
+
+function Film(){
+ const reel=useRef<HTMLElement>(null)
+ useEffect(()=>{
+  gsap.registerPlugin(ScrollTrigger)
+  const mm=gsap.matchMedia()
+  mm.add('(prefers-reduced-motion: no-preference)',()=>{
+   const timeline=gsap.timeline({scrollTrigger:{trigger:reel.current,start:'top top',end:'bottom bottom',scrub:.24,invalidateOnRefresh:true},defaults:{ease:'none'}})
+   timeline.to('.room',{scale:1.8,duration:.7},0)
+     .to('.room',{opacity:0,duration:.36},.32)
+     .fromTo('.cut',{scale:1.04,opacity:0},{opacity:.63,scale:1.32,duration:.5},.28)
+     .from('.film-copy .word',{opacity:0,y:28,stagger:.056,duration:.15},.52)
+     .to('.cut',{scale:1.46,duration:.26},.78)
+  },reel)
+  return ()=>mm.revert()
+ },[])
+ return <section className="cinema" ref={reel} aria-label="Barbearia BRUTUS">
+   <div className="film">
+    <img loading="lazy" className="room" src="./interior-1200.webp" alt="Interior de barbearia com poltronas e espelhos"/>
+    <img loading="lazy" className="cut" src="./fade-1200.webp" alt="Barbeiro fazendo o acabamento do corte"/>
+    <h2 className="film-copy">{'Da busca ao primeiro contato.'.split(' ').map(t=><span className="word" key={t}>{t} </span>)}</h2>
+   </div>
+ </section>
 }
 
 export function Compare() {
-  const [split, setSplit] = useState(42)
+  const [split, setSplit] = useState(47)
   return (
     <section id="comparar" className="compare wrap section">
       <div className="comparison-copy">
@@ -211,8 +145,7 @@ export function Compare() {
           O que muda <span className="editorial">com um site?</span>
         </h2>
         <p>
-          Imagine que alguém procura sua barbearia. Arraste a divisão para ver o que essa pessoa
-          encontra.
+          Quem procura a barbearia consegue marcar um corte? Arraste a divisão para comparar.
         </p>
       </div>
       <div className="comparison">
@@ -225,7 +158,7 @@ export function Compare() {
           <span>
             <MapPin size={18} /> Barbearia
           </span>
-          <p>Nenhum site disponível</p>
+          <p>Sem link para agendar</p>
         </div>
         <div
           className="after"

@@ -1,81 +1,9 @@
-import { useState, useRef, type FormEvent } from 'react'
-import { ArrowUp, Plus, RotateCcw, Accessibility, MessageCircle } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUp, Plus, Accessibility } from 'lucide-react'
 import { Brand, WhatsApp } from './Brand'
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
-export function Calculator() {
-  const [missed, setMissed] = useState(''),
-    [value, setValue] = useState('')
-  const invalid = !!missed && !/^\d{1,5}$/.test(missed)
-  const invalidPrice = !!value && !/^\d{1,7}([,.]\d{1,2})?$/.test(value)
-  const total =
-    missed && value && !invalid && !invalidPrice
-      ? brl.format(Number(missed) * Number(value.replace(',', '.')))
-      : null
-  return (
-    <section id="simular" className="calculator">
-      <div className="wrap section split">
-        <div>
-          <h2 data-reveal>Quanto custa perder clientes?</h2>
-          <p>
-            Use sua estimativa de quantas pessoas desistiram de comprar por não encontrar
-            informações online.
-          </p>
-        </div>
-        <div className="calc-fields">
-          <label>
-            Quantos clientes você perde por mês?
-            <input
-              inputMode="numeric"
-              value={missed}
-              aria-invalid={invalid}
-              aria-describedby="count-error"
-              onChange={(e) => setMissed(e.target.value)}
-              placeholder="Número de clientes"
-            />
-          </label>
-          <span role="alert" id="count-error">
-            {invalid ? 'Use um número inteiro de até cinco dígitos.' : ''}
-          </span>
-          <label>
-            Quanto vale uma venda, em média?
-            <input
-              inputMode="decimal"
-              value={value}
-              aria-invalid={invalidPrice}
-              aria-describedby="price-error"
-              onChange={(e) => setValue(e.target.value)}
-              placeholder="Valor em reais"
-            />
-          </label>
-          <span role="alert" id="price-error">
-            {invalidPrice
-              ? 'Digite o valor sem pontos de milhar, com até sete dígitos e duas casas decimais.'
-              : ''}
-          </span>
-          <div className="result">
-            <span>Vendas em potencial por mês</span>
-            <output key={total} aria-live="polite">
-              {total ?? 'R$ …'}
-            </output>
-            <button
-              type="button"
-              disabled={!value && !missed}
-              aria-label="Limpar simulador"
-              onClick={() => {
-                setValue('')
-                setMissed('')
-              }}
-            >
-              <RotateCcw size={20} />
-            </button>
-          </div>
-          <p>Clientes × valor médio. A simulação não prevê o retorno do site.</p>
-        </div>
-      </div>
-    </section>
-  )
-}
+import {goals} from './Solutions'
+import {projects} from './projects'
 
 const questions = [
   [
@@ -107,12 +35,12 @@ export function Questions() {
   const [open, setOpen] = useState<number[]>([0])
   return (
     <section id="duvidas" className="wrap section split faq">
-      <h2 data-reveal>Dúvidas frequentes</h2>
+      <h2 data-reveal>Dúvidas <span className="editorial">frequentes</span></h2>
       <div>
         {questions.map(([q, a], i) => {
           const show = open.includes(i)
           return (
-            <div className="question" key={q}>
+            <div className="question" data-reveal key={q}>
               <h3>
                 <button
                   aria-expanded={show}
@@ -136,80 +64,45 @@ export function Questions() {
   )
 }
 
-export function Contact() {
-  const [company, setCompany] = useState(''),
-    [need, setNeed] = useState(''),
-    [preview, setPreview] = useState(''),
-    [error, setError] = useState(false)
-  const field = useRef<HTMLInputElement>(null)
-  function prepare(e: FormEvent) {
-    e.preventDefault()
-    if (!company.trim()) {
-      setError(true)
-      field.current?.focus()
-      return
-    }
-    setPreview(
-      'Olá, Kodava! Quero um orçamento para o site da empresa ' +
-        company.trim() +
-        '.' +
-        (need.trim() ? ' ' + need.trim() : ''),
-    )
-  }
-  return (
-    <section className="contact" id="contato">
-      <div className="wrap section split">
-        <div>
-          <h2 data-reveal>
-            Vamos criar <span className="editorial">seu site?</span>
-          </h2>
-          <p>Fale com a Kodava pelo WhatsApp.</p>
-          <a className="phone" href="https://wa.me/5511919091969" target="_blank" rel="noreferrer">
-            (11) 91909-1969
-          </a>
-        </div>
-        <form onSubmit={prepare} onChange={() => setPreview('')} noValidate>
-          <label>
-            Nome da empresa (obrigatório)
-            <input
-              ref={field}
-              required
-              maxLength={80}
-              aria-describedby="company-error"
-              aria-invalid={error}
-              autoComplete="organization"
-              value={company}
-              onChange={(e) => {
-                setCompany(e.target.value)
-                setError(false)
-              }}
-            />
-          </label>
-          <span id="company-error" role="alert">
-            {error ? 'Escreva o nome da sua empresa para montar a mensagem.' : ''}
-          </span>
-          <label>
-            O que você quer mostrar no site?
-            <textarea
-              rows={2}
-              value={need}
-              maxLength={350}
-              onChange={(e) => setNeed(e.target.value)}
-            />
-          </label>
-          <p>Demonstração local. Você revisa a mensagem e decide se quer enviá-la no WhatsApp.</p>
-          {!preview && (
-            <button className="cta" type="submit">
-              <MessageCircle size={20} />
-              Prévia da mensagem
-            </button>
-          )}
-          <div role="status">{preview && <p className="preview">{preview}</p>}</div>
-          {preview && <WhatsApp message={preview} />}
-        </form>
-      </div>
-    </section>
-  )
+interface Order {
+ reference:string
+ setReference:(value:string)=>void
+ goal:number
+ choose:(n:number)=>void
+}
+export function Contact({reference,setReference,goal,choose}:Order){
+ const [company,setCompany]=useState('')
+ const message='Olá, Kodava! Quero um orçamento para '+(company.trim()?'o site da empresa '+company.trim():'um site')+'.'+(goal>=0?' Meu objetivo é '+goals[goal].goal+'.':' Gostaria de ajuda para escolher o tipo de site.')+(reference?' Gostei do projeto '+reference+' e quero usá-lo como referência.':'')
+ return <section className="contact" id="contato">
+   <div className="wrap section">
+    <h2 data-reveal>Monte <span className="editorial">seu pedido.</span></h2>
+    <div className="split">
+     <div className="choices">
+      <fieldset>
+       <legend>O que você quer receber pelo site?</legend>
+       {[...goals.map(o=>o.name==='Catálogo'?'Pedidos do catálogo':o.name==='Orçamentos'?'Pedidos de orçamento':o.name),'Ainda não sei'].map((name,i)=>{
+        const value=i===goals.length?-1:i
+        return <label key={name}><input type="radio" name="goal" checked={goal===value} onChange={()=>choose(value)}/><span>{name}</span></label>
+       })}
+      </fieldset>
+      <label className="business">Sua empresa <span>(opcional)</span>
+       <input type="text" placeholder="Nome da empresa" maxLength={80} autoComplete="organization" value={company} onChange={e=>setCompany(e.target.value)}/>
+      </label>
+     </div>
+     <div className="summary" data-reveal>
+      <label>Projeto de referência
+       <select value={reference} onChange={e=>setReference(e.target.value)}>
+        <option value="">Sem referência</option>
+        {projects.map(p=><option key={p.name}>{p.name}</option>)}
+       </select>
+      </label>
+      <p className="preview" aria-live="polite" aria-label="Prévia da mensagem">{message}</p>
+      <WhatsApp message={message} label="Abrir no WhatsApp"/>
+      <small>Você revisa e envia no WhatsApp.<br/>(11) 91909-1969</small>
+     </div>
+    </div>
+   </div>
+ </section>
 }
 export function Footer() {
   return (

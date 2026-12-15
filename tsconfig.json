@@ -17,12 +17,15 @@
     ]
   },
   "include": [
-    "src/App.tsx",
     "src/Brand.tsx",
     "src/Contact.tsx",
-    "src/Work.tsx",
-    "src/crystal.ts",
     "src/main.tsx",
+    "src/crystal.ts",
+    "src/App.tsx",
+    "src/projects.ts",
+    "src/Solutions.tsx",
+    "src/Work.tsx",
+    "src/ocean.ts",
     "vite.config.ts"
   ],
   "exclude": [

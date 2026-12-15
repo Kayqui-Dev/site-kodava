@@ -1,17 +1,20 @@
 import { Brand, WhatsApp } from './Brand'
+import {Solutions, Process} from './Solutions'
 import { Work, Compare } from './Work'
-import { Calculator, Questions, Contact, Footer } from './Contact'
+import { Questions, Contact, Footer } from './Contact'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowDown, Rotate3d, X, Menu } from 'lucide-react'
+import { ArrowDown, ArrowDownRight, Rotate3d } from 'lucide-react'
+import { mountOcean } from './ocean'
 import { mountCrystal } from './crystal'
 
 const links = [
   ['inicio', 'Início'],
   ['projetos', 'Projetos'],
-  ['comparar', 'Antes e depois'],
-  ['simular', 'Simulador'],
+  ['comparar', 'Comparar'],
+  ['solucoes', 'Soluções'],
+  ['processo', 'Processo'],
   ['duvidas', 'Dúvidas'],
-  ['contato', 'Contato'],
+  ['contato', 'Orçamento'],
 ]
 
 export function GlassMenu() {
@@ -74,7 +77,7 @@ export function GlassMenu() {
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             onClick={() => setOpen(!open)}
           >
-            {open ? <X /> : <Menu />}
+            <span className="menu-lines" aria-hidden="true" />
           </button>
           <nav aria-label="Principal" id="sections">
             {links.map(([id, title], i) => (
@@ -85,7 +88,9 @@ export function GlassMenu() {
                 aria-current={active === id ? 'location' : undefined}
                 onClick={() => setOpen(false)}
               >
+                <span aria-hidden="true">0{i + 1}</span>
                 {title}
+                <ArrowDownRight size={20} aria-hidden="true" />
               </a>
             ))}
           </nav>
@@ -102,7 +107,7 @@ function Sculpture() {
   const [fallback, setFallback] = useState(false)
   useEffect(() => {
     const canvas = ref.current!
-    if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) {
+    if (!canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })) {
       setFallback(true)
       return
     }
@@ -142,6 +147,8 @@ export function Words({ text }: { text: string }) {
 }
 
 function Hero() {
+  const sea=useRef<HTMLCanvasElement>(null)
+  useEffect(()=>mountOcean(sea.current!),[])
   return (
     <section id="inicio" className="hero">
       <picture>
@@ -155,6 +162,7 @@ function Hero() {
           alt=""
         />
       </picture>
+      <canvas aria-hidden="true" ref={sea} className="ocean" />
       <div className="wrap stage">
         <div className="pitch">
           <h1>
@@ -163,12 +171,14 @@ function Hero() {
               <Words text="trazem clientes." />
             </span>
           </h1>
+          <div className="offer">
           <p>Criamos sites sob medida para pequenas empresas receberem pedidos pelo WhatsApp.</p>
           <div className="actions">
-            <WhatsApp />
+            <a className="cta" href="#contato">Montar pedido <ArrowDownRight size={20}/></a>
             <a href="#projetos" className="explore">
               Ver projetos <ArrowDown size={18} />
             </a>
+          </div>
           </div>
         </div>
         <Sculpture />
@@ -185,6 +195,8 @@ function Hero() {
 }
 
 export function App() {
+ const [reference,setReference]=useState('')
+ const [goal,choose]=useState(-1)
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
@@ -207,11 +219,12 @@ export function App() {
       <GlassMenu />
       <main id="conteudo">
         <Hero />
-        <Work />
+        <Work onReference={setReference} />
         <Compare />
-        <Calculator />
+        <Solutions choose={choose}/>
+        <Process/>
         <Questions />
-        <Contact />
+        <Contact reference={reference} setReference={setReference} goal={goal} choose={choose}/>
       </main>
       <Footer />
     </>

@@ -21,7 +21,6 @@ const vertexShader = `
   }`
 const fragmentShader = `
   varying vec3 pos, normalV, eye, face;
-  uniform float drop;
   float stripe(float x,float width){return 1.-smoothstep(0.,width,abs(x));}
   float fold(vec2 q){
     q+=.24*sin(3.9*q.yx + vec2(.8,-1.3));
@@ -36,7 +35,7 @@ const fragmentShader = `
     float vein=sin(w*16.+1.9*s);
     float edge=1.-abs(face.z);
     vec2 ripple=vec2(s,vein*.36+s*.6);
-    N=normalize(N+vec3(ripple*.085+vec2(p.x,p.y)*.105,0.)*(1.-drop));
+    N=normalize(N+vec3(ripple*.085+vec2(p.x,p.y)*.105,0.));
     vec3 R=reflect(-E,N);
     float f=1.-clamp(dot(N,E),0.,1.);
     float t=R.y+.31*R.x+.43*p.y+.12*p.x;
@@ -50,8 +49,8 @@ const fragmentShader = `
     float refraction=.5+.5*sin(w*5.4+p.z*3.+R.x*3.6);
     vec3 liquid=mix(ink,blue,smoothstep(.04,.82,refraction));
     liquid=mix(liquid,ice,smoothstep(.75,1.,refraction)*.87);
-    c=mix(c,liquid,(.67-.25*edge)*(1.-drop));
-    c+=vec3(.1,.48,.84)*(.23*stripe(vein-.875,.17)+.26*stripe(s-.96,.04))*(1.-drop);
+    c=mix(c,liquid,(.67-.25*edge));
+    c+=vec3(.1,.48,.84)*(.23*stripe(vein-.875,.17)+.26*stripe(s-.96,.04));
     float band=R.x*.67+R.y*.84-.27*p.y+.27*p.x;
     float side=R.z+.24*R.y+.29*p.y;
     float light=stripe(band-.84,.19)+stripe(band+.33,.024)+stripe(side-.15,.24)*edge;
@@ -62,13 +61,30 @@ const fragmentShader = `
     c=mix(c,vec3(.95,1.,1.),clamp(light+pow(f,5.),0.,1.));
     // Polished, stacked facets along the depth of the letter.
     float z=abs(pos.z);
-    c+=vec3(.58,.83,1.)*(stripe(z-.185,.009)+.65*stripe(z-.15,.006))*edge*(1.-drop);
-    c*=1.-.54*stripe(z-.16,.009)*edge*(1.-drop);
-    if(drop>.5){
-      c=mix(vec3(.006,.07,.42),vec3(.35,.8,1.),smoothstep(-.5,.63,-R.y));
-      c+=.86*stripe(R.y-.55,.24)+.53*stripe(R.y+.74,.16)+pow(f,3.);
-    }
+    c+=vec3(.58,.83,1.)*(stripe(z-.185,.009)+.65*stripe(z-.15,.006))*edge;
+    c*=1.-.54*stripe(z-.16,.009)*edge;
     gl_FragColor=vec4(c,1.);
+  }`
+
+// A small lens reflects the same sky and ocean, with an off-axis softbox
+// and a caustic opposite the light. No environment texture or extra pass.
+const waterShader = `
+  varying vec3 normalV, eye;
+  void main(){
+    vec3 n=normalize(normalV), e=normalize(eye);
+    float facing=clamp(dot(n,e),0.,1.);
+    vec3 r=reflect(-e,n);
+    vec3 light=normalize(vec3(-.52,.76,.42));
+    float spec=max(dot(r,light),0.);
+    vec3 c=mix(vec3(.56,.78,.99),vec3(.97,1.,1.),smoothstep(-.48,.45,-n.y));
+    // Inverted horizon in the transmitted view, sky reflected on the rim.
+    float band=n.y+.17*n.x+.11*n.x*n.x;
+    c=mix(c,vec3(.09,.31,.56),smoothstep(.17,.36,band)*(1.-smoothstep(.37,.78,band)));
+    c=mix(c,vec3(.88,.97,1.),smoothstep(.08,.48,r.y)*.72);
+    c=mix(c,vec3(.09,.25,.46),.74*smoothstep(.42,.91,1.-facing));
+    c+=vec3(.86,.98,1.)*(pow(spec,55.)+pow(max(dot(n,normalize(vec3(.32,-.73,.65))),0.),28.)*.52);
+    c+=pow(1.-facing,6.);
+    gl_FragColor=vec4(c,.53+.46*(1.-facing)+pow(spec,20.));
   }`
 
 export function mountCrystal(canvas: HTMLCanvasElement) {
@@ -107,29 +123,27 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     bevelSegments: 5,
   })
   geo.translate(0, 0, -0.22)
-  const material = (value: number) =>
-    new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { drop: { value } } })
-  const glass = material(0),
-    drop = material(1),
-    sphere = new SphereGeometry(1, 32, 20)
-  const letter = new Mesh(geo, glass)
-  cluster.add(letter)
-  for (const [x, y, z, r] of [
-    [-1.14, 0.79, 0.25, 0.065],
-    [-1.25, 0.97, 0.14, 0.028],
-    [0.41, 1.23, 0.2, 0.038],
-    [1.1, 0.5, 0.08, 0.036],
-    [1.02, 0.23, 0.48, 0.098],
-    [1.2, 0.03, 0.31, 0.026],
-    [-1.27, -0.55, 0.17, 0.102],
-    [-1.14, -0.8, 0.29, 0.025],
-    [0.92, -1.14, 0.24, 0.058],
-  ]) {
+  const mobile = matchMedia('(max-width: 760px)')
+  const light = navigator.hardwareConcurrency <= 4
+  const glass = new ShaderMaterial({ vertexShader, fragmentShader })
+  const drop = new ShaderMaterial({ vertexShader, fragmentShader: waterShader, transparent: true })
+  const sphere = new SphereGeometry(1, 32, 24)
+  cluster.add(new Mesh(geo, glass))
+  const droplets = [
+    [-1.092, 0.61, .28, .041, 1.18],
+    [1.09, .21, .26, .065, 1.05],
+    [-1.18,-.42,.12,.071,1.12],
+    [-1.1,-.59,.07,.023,1.24],
+    [.74,1.15,.07,.029,1.06],
+    [1.22,.35,.18,.021,1.18],
+  ].map(([x, y, z, r, stretch]) => {
     const ball = new Mesh(sphere, drop)
     ball.position.set(x, y, z)
-    ball.scale.setScalar(r)
+    ball.scale.set(r, r * stretch, r)
+    ball.rotation.z = -x * 0.4
     cluster.add(ball)
-  }
+    return ball
+  })
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const host = canvas.parentElement!
   let frame = 0,
@@ -140,6 +154,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     speed = 0,
     scroll = 0,
     held = false,
+    pointer = -1,
     px = 0,
     py = 0,
     time = 0
@@ -158,6 +173,10 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
       -0.15 + scroll * 0.13,
       'YXZ',
     )
+    droplets.forEach((ball,i)=>{
+      ball.position.z = .22 + .075 * Math.sin(yaw + scroll*5+i)
+      ball.rotation.z = -.4*ball.position.x + .27*Math.sin(i+scroll*7+yaw)
+    })
     renderer.render(scene, camera)
     if (!held && Math.abs(speed) > 0.0005 && !reduced.matches) queue()
   }
@@ -165,8 +184,13 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw)
   }
   const resize = new ResizeObserver(() => {
-    const n = Math.min(1060, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.65)))
-    renderer.setSize(n, n, false)
+    const limit = mobile.matches ? (light ? 448 : 640) : 1060
+    const ratio = mobile.matches ? (light ? 1 : 1.4) : 1.65
+    const n = Math.min(limit, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, ratio)))
+    droplets.forEach((ball, i) => {
+      ball.visible = !mobile.matches || i < (light ? 3 : 5)
+    })
+    if (canvas.width !== n || canvas.height !== n) renderer.setSize(n, n, false)
     queue()
   })
   resize.observe(canvas)
@@ -183,7 +207,9 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
   const events = new AbortController(),
     opt = { signal: events.signal }
   function follow() {
-    scroll = reduced.matches ? 0 : Math.min(1, scrollY / innerHeight)
+    if (reduced.matches) speed = 0
+    const progress = Math.max(0, Math.min(1, scrollY / innerHeight))
+    scroll = reduced.matches ? 0 : progress
     if (visible) queue()
   }
   window.addEventListener('scroll', follow, { passive: true, ...opt })
@@ -194,6 +220,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     'pointerdown',
     (e) => {
       if (!e.isPrimary || e.button !== 0) return
+      pointer = e.pointerId
       held = true
       px = e.clientX
       py = e.clientY
@@ -206,7 +233,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
   host.addEventListener(
     'pointermove',
     (e) => {
-      if (!held || !e.isPrimary) return
+      if (!held || e.pointerId !== pointer) return
       const dx = (e.clientX - px) * 0.012
       speed = Math.max(-0.13, Math.min(0.13, (dx * 16) / Math.max(6, e.timeStamp - time)))
       yaw += dx
@@ -218,15 +245,16 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     },
     opt,
   )
-  host.addEventListener(
-    'lostpointercapture',
-    (e) => {
-      held = false
-      if (e.timeStamp - time > 60) speed = 0
-      queue()
-    },
-    opt,
-  )
+  function release(e: PointerEvent) {
+    if (e.pointerId !== pointer) return
+    pointer = -1
+    held = false
+    if (e.type === 'pointercancel' || e.timeStamp - time > 60 || reduced.matches) speed = 0
+    queue()
+  }
+  host.addEventListener('pointerup', release, opt)
+  host.addEventListener('pointercancel', release, opt)
+  host.addEventListener('lostpointercapture', release, opt)
   host.addEventListener(
     'click',
     (e) => {
