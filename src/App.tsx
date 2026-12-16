@@ -32,9 +32,12 @@ export function GlassMenu() {
   useEffect(() => {
     let frame = 0
     const sections = Array.from(document.querySelectorAll<HTMLElement>('.scene:not(#brutus), .tide'))
+    const portfolio = document.querySelector(".work")
     const update = () => {
       frame = 0
       const end = document.documentElement.scrollHeight - innerHeight
+      const bounds = portfolio?.getBoundingClientRect()
+      header.current?.toggleAttribute("data-in-work", !!bounds && bounds.top < innerHeight * .68 && bounds.bottom > innerHeight * .32)
       const current = sections
         .filter((s) => s && s.getBoundingClientRect().top <= innerHeight * 0.42)
         .pop()

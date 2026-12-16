@@ -60,6 +60,7 @@ function Ticker() {
   )
 }
 
+const formatCount = (value:number) => String(value).padStart(2, "0")
 const steps = ['Capa','Problema','Processo','Detalhe','Resultado','Contato']
 
 export function Work({onReference}:{onReference:(name:string)=>void}) {
@@ -96,7 +97,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
    setStep(i)
    window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/steps.length,behavior:'instant'})
  }
- const pointer=useRef<{x:number,y:number}|null>(null)
+ const pointer=useRef<{id:number,x:number,y:number}|null>(null)
  const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)
  return <>
   <section ref={section} className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
@@ -105,8 +106,11 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
    <div className="reel" data-step={step} style={{backgroundColor:`hsl(${hue} 48% ${[14,8,18,11,21,10][step]}%)`, '--accent':`hsl(${hue} 86% 79%)`} as React.CSSProperties}>
     <div className="work-tools">
      <h2>Projetos</h2>
-     <div className="pagination">
-      <span aria-live="polite">0{index+1} <i>/ {String(projects.length).padStart(2,"0")}</i></span>
+     <div className="pagination" role="group" aria-label="Navegar pelos projetos">
+      <span aria-live="polite" aria-atomic="true">
+       {formatCount(index+1)} <i>/ {formatCount(projects.length)}</i>
+       <progress aria-label="Projeto atual" value={index+1} max={projects.length}/>
+      </span>
       <button aria-label="Projeto anterior" onClick={()=>next(-1)}><ArrowLeft/></button>
       <button aria-label="Próximo projeto" onClick={()=>next(1)}><ArrowRight/></button>
      </div>
@@ -115,17 +119,17 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
       <span>Etapa {step+1} de {steps.length} · {steps[step]}</span>
       <h3 key={index+"-"+step}>{titles[step]}</h3>
     </div>
-    <div className="steps"><button aria-label="Etapa anterior" disabled={!step} onClick={()=>jump(step-1)}><ArrowLeft size={16}/></button>{steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}/>)}<button aria-label="Próxima etapa" disabled={step===steps.length-1} onClick={()=>jump(step+1)}><ArrowRight size={16}/></button></div>
+    <div className="steps" role="group" aria-label="Etapas do projeto"><button aria-label="Etapa anterior" disabled={!step} onClick={()=>jump(step-1)}><ArrowLeft size={16}/></button>{steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}/>)}<button aria-label="Próxima etapa" disabled={step===steps.length-1} onClick={()=>jump(step+1)}><ArrowRight size={16}/></button></div>
     <div className="capture"  onPointerDown={e=>{
       if(!e.isPrimary||e.button!==0)return
       if(e.isTrusted)e.currentTarget.setPointerCapture(e.pointerId)
-      pointer.current={x:e.clientX,y:e.clientY}
+      pointer.current={id:e.pointerId,x:e.clientX,y:e.clientY}
     }} onPointerUp={e=>{
-      if(!pointer.current||!e.isPrimary)return
+      if(!pointer.current||pointer.current.id!==e.pointerId||!e.isPrimary)return
       const dx=e.clientX-pointer.current.x,dy=e.clientY-pointer.current.y
       if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)next(dx<0?1:-1)
       pointer.current=null
-    }} onPointerCancel={()=>pointer.current=null}>
+    }} onPointerCancel={()=>pointer.current=null} onLostPointerCapture={()=>pointer.current=null}>
       <figure key={index} className={project.screen||"photo"} data-project={index}>
        <img draggable="false" src={project.image} alt={project.alt} loading="eager" fetchPriority="high" />
        {index===1&&<figcaption>Capril Sparta</figcaption>}

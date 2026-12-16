@@ -181,7 +181,7 @@ h2 .editorial{color:var(--blue)}
  .preview{min-height:0;margin:20px 0}
 }
 @media(max-width:360px){
- .pagination span,.summary .cta svg:last-child{display:none}
+ .summary .cta svg:last-child{display:none}
  .labels span{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){
