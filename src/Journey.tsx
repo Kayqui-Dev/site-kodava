@@ -97,10 +97,6 @@ export function Journey(){
  const [active,setActive]=useState(0)
  useEffect(()=>{
   const el=root.current!
-  const observer=new IntersectionObserver(entries=>{
-   for(const entry of entries) entry.target.toggleAttribute("data-visible",entry.isIntersecting)
-  },{rootMargin:"-25% 0px"})
-  el.querySelectorAll("article").forEach(article=>observer.observe(article))
   const update=()=>{
    const range=el.offsetHeight-el.firstElementChild!.clientHeight
    if(range>0) setActive(Math.max(0,Math.min(stages.length-1,Math.floor(-el.getBoundingClientRect().top*stages.length/range))))
@@ -108,7 +104,7 @@ export function Journey(){
   update()
   window.addEventListener('scroll',update,{passive:true})
   window.addEventListener('resize',update)
-  return ()=>{observer.disconnect();window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}
+  return ()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}
  },[])
  function jump(i:number){
   const el=root.current!

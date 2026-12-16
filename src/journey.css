@@ -1,5 +1,5 @@
-.journey {background:radial-gradient(ellipse at 80% 55%,#a7d3ff,transparent 55%),#edf6ff;padding-bottom:70px}
-.j-stage {width:min(88%,1300px);margin:auto;display:grid;align-content:center;gap:5svh;padding:90px 0 24px}
+.journey {background:radial-gradient(ellipse at 80% 55%,#a7d3ff,transparent 55%),#edf6ff}
+.j-stage {width:min(88%,1300px);margin:auto;display:grid;align-content:center;gap:5svh;padding:90px 0 70px}
 .journey article {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw}
 .j-copy strong {font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--deep)}
 .j-copy h3 {font:600 clamp(46px,5.7vw,92px)/.99 var(--sans);letter-spacing:-.065em;margin:24px 0}
@@ -14,9 +14,9 @@
  .j-copy p {font-size:16px;line-height:1.35;max-width:none}
  .j-window {font-size:14px;border-radius:16px}
 }
-@media(min-height:720px) and (min-width:360px), (min-width:901px) and (min-height:600px){
+@media(min-width:901px) and (min-height:720px) and (pointer:fine){
  .js .journey {height:520svh;padding:0}
- .js .j-stage {position:sticky;top:0;height:100svh}
+ .js .j-stage {position:sticky;top:0;height:100svh;padding-bottom:24px}
  .js .journey article[data-active=false] {display:none}
  .js .j-stage .j-controls {display:flex;max-width:100%}
  .j-controls button {flex:1;min-height:46px;border-bottom:2px solid #809aba;color:#354962;font-weight:600}
@@ -24,10 +24,10 @@
  .j-controls button span {margin-left:8px}
 }
 @media(max-width:1050px){.j-controls button span {display:none}}
-@media(prefers-reduced-motion:no-preference){
- .js article[data-visible] {animation:j-enter .45s var(--ease) both}
+@media(min-width:901px) and (min-height:720px) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .js .journey article[data-active=true] .j-window {animation:j-enter .3s var(--ease) backwards}
 }
-@keyframes j-enter {from{opacity:0;transform:translateY(14px)}}
+@keyframes j-enter {from{opacity:.75}}
 @media(max-width:900px) and (max-height:780px){
  .j-copy p {font-size:15px}
  .j-stage,.journey article {gap:16px}

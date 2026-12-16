@@ -60,7 +60,7 @@ function Ticker() {
   )
 }
 
-const steps = ['Capa','Problema','Processo','Detalhe','Resultado','Contato']
+const steps = ['Capa','Problema','Telas e processo','Detalhe','Resultado','Seu projeto']
 
 export function Work({onReference}:{onReference:(name:string)=>void}) {
  const [index,select]=useState(0)
@@ -68,8 +68,15 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
  const [step,setStep]=useState(0)
  const section=useRef<HTMLElement>(null)
  const [hue,flow,problem,process,detail]=stories[index]
- const titles=[project.name,'O desafio','O percurso','Em detalhe','O resultado','Seu projeto']
- const copy=[flow,problem,process,detail,project.work,'O que você levaria deste projeto para o seu site? Use a referência para começar a conversa.']
+ const route=flow.split(' → ')
+ const action=['Pedir orçamento','Enviar encomenda','Agendar horário','Falar com o escritório','Explorar acervo','Ver projetos','Pedir cotação','Abrir cardápio'][index]
+ const copy=[flow,problem,process,detail,project.work,'O que você levaria de '+project.name+' para o seu site?']
+ const light=step===2||step===4
+ const theme={
+   '--tone':hue,
+   '--accent':`hsl(${hue} 80% ${light?24:78}%)`,
+   backgroundColor:`hsl(${hue}, ${[58,22,42,70,76,45][step]}%, ${[15,6,94,11,82,16][step]}%)`,
+ } as React.CSSProperties
  useEffect(()=>{
    const el=section.current!
    let previous=-1
@@ -89,29 +96,31 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
    const el=section.current!
    const range=el.offsetHeight-el.firstElementChild!.clientHeight
    if(range<=0){setStep(i);return}
-   window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/6,behavior:'auto'})
+   window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/6,behavior:'instant'})
  }
  const pointer=useRef<{x:number,y:number}|null>(null)
  const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)
  return <>
   <section ref={section} className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
+    if(e.target instanceof HTMLSelectElement)return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
   }}>
-   <div className="reel" data-step={step} style={{backgroundColor:`hsl(${hue} 48% ${[14,8,18,11,21,10][step]}%)`, '--accent':`hsl(${hue} 86% 79%)`} as React.CSSProperties}>
-    <div className="work-tools">
-     <h2>Projetos</h2>
-     <div className="pagination">
-      <span>0{index+1} <i>/ 08</i></span>
-      <button aria-label="Projeto anterior" onClick={()=>next(-1)}><ArrowLeft/></button>
-      <button aria-label="Próximo projeto" onClick={()=>next(1)}><ArrowRight/></button>
+   <div className="case-stage" data-step={step} data-light={light} style={theme}>
+    <div className="case-head">
+     <div className="case-picker">
+      <h2>Projetos</h2>
+      <button aria-label="Projeto anterior" onClick={()=>next(-1)}><ArrowLeft size={18}/></button>
+      <select aria-label="Escolher projeto" value={index} onChange={e=>select(Number(e.target.value))}>
+       {projects.map((p,i)=><option value={i} key={p.name}>{p.name}</option>)}
+      </select>
+      <button aria-label="Próximo projeto" onClick={()=>next(1)}><ArrowRight size={18}/></button>
+     </div>
+     <div className="case-track" role="group" aria-label="Etapas do projeto">
+      {steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} data-filled={i<=step}
+       aria-current={step===i?'step':undefined} onClick={()=>jump(i)}>0{i+1}<span>{name}</span></button>)}
      </div>
     </div>
-    <div className="story-title" aria-live="polite">
-      <span>0{step+1} / 06 · {steps[step]}</span>
-      <h3 key={step}>{titles[step]}</h3>
-    </div>
-    <div className="steps">{steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}/>)}</div>
-    <div className="capture"  onPointerDown={e=>{
+    <div className="case-browser" onPointerDown={e=>{
       if(!e.isPrimary||e.button!==0)return
       if(e.isTrusted)e.currentTarget.setPointerCapture(e.pointerId)
       pointer.current={x:e.clientX,y:e.clientY}
@@ -121,23 +130,24 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
       if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)next(dx<0?1:-1)
       pointer.current=null
     }} onPointerCancel={()=>pointer.current=null}>
-      <figure key={index} className={project.screen||"photo"} data-project={index}>
-       <img draggable="false" src={project.image} alt={project.alt} loading="lazy" decoding="async" />
-       {index===1&&<figcaption>Capril Sparta</figcaption>}
-       {index===5&&<figcaption>Kodava</figcaption>}
-       {(index===1||index===5)&&<small>Capa ilustrada</small>}
+      <div className="case-bar"><i/>{project.url?new URL(project.url).hostname:project.name}<span>0{step+1} / 06</span></div>
+      <figure key={index} data-project={index} className={project.screen?'full-site':''}>
+       <img draggable="false" src={project.image} alt={project.alt} loading="lazy" decoding="async"/>
+       {step===0&&!project.screen&&<figcaption><small>{project.type}</small>{project.name}</figcaption>}
+       {step===1&&<figcaption>{problem}</figcaption>}
+       {step===2&&<ol>{route.map((label,i)=><li key={label}><b>0{i+1}</b>{label}</li>)}</ol>}
+       {step===4&&<figcaption>{project.name}<small>{action} ↗</small></figcaption>}
+       {step===5&&<figcaption>Seu site aqui</figcaption>}
       </figure>
-      {step===2&&<span className="flow">{flow}</span>}
     </div>
-    <div className="caption" aria-live="polite" aria-atomic="true">
-     <div key={index}><span>{project.type}</span><strong>{project.name}</strong></div>
-     <p>{copy[step]} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Ver site <ArrowUpRight size={16}/></a>}</p>
-     <a className="reference" href="#contato" onClick={()=>onReference(project.name)}>Usar como referência <ArrowDownRight size={19}/></a>
-    </div>
-    <div className="strip">
-     {projects.map((p,i)=><button key={p.name} aria-label={p.name} title={p.name} aria-pressed={i===index} onClick={()=>select(i)}>
-       <img src={p.image} loading="lazy" decoding="async" fetchPriority="low" alt=""/>
-     </button>)}
+    <div className="case-notes" aria-live="polite" aria-atomic="true">
+     <h3><span>0{step+1}</span> {steps[step]}</h3>
+     <p>{step===1?project.name+' · '+project.type:copy[step]}</p>
+     <div className="case-actions">
+      {step<5?<button onClick={()=>jump(step+1)}>{steps[step+1]} <ArrowRight size={17}/></button>:
+       <a href="#contato" onClick={()=>onReference(project.name)}>Usar como referência <ArrowDownRight size={17}/></a>}
+      {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Ver site <ArrowUpRight size={16}/></a>}
+     </div>
     </div>
    </div>
   </section>
