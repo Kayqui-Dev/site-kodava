@@ -10,6 +10,8 @@ export const projects = [
  {name:'Covre',type:'Logística autônoma',image:'./covre.svg',alt:'Ilustração de uma encomenda em azul',work:'A rolagem acompanha uma encomenda da movimentação interna ao caminhão. As cenas dão forma à ideia de logística autônoma.',url:'https://covre-landing.vercel.app/',illustrated:true},
  {name:'Espetaria JRC',type:'Espetaria',image:'./jrc.svg',alt:'Ilustração de um corte de carne em tons de brasa',work:'O cardápio descreve ingredientes e preparo. Dá para comparar o frango com bacon e o cupim defumado antes de escolher.',url:'https://espetaria-jrc.vercel.app/',illustrated:true},
  {name:'Auto Escola Medeiros',type:'Formação de condutores',image:'./medeiros.svg',alt:'Ilustração de um carro visto de frente',work:'Quem busca a primeira habilitação encontra as categorias de moto e carro e pode consultar como funciona o agendamento de exames.',url:'https://auto-escola-medeiros.vercel.app/',illustrated:true},
+ {name:'Elétrica Bassani',type:'Serviços elétricos',image:'./bassani.svg',alt:'Raio amarelo entre trilhas de um circuito azul',work:'O site apresenta os serviços da Elétrica Bassani. O cartão digital facilita compartilhar o contato, e o perfil no Google ajuda a encontrar a empresa.',url:'https://eletricabassani.com.br/',illustrated:true},
+ {name:'VTPDirect',type:'Sistema de gestão de planos de saúde',image:'./vtp-system.png',alt:'Login do VTPDirect à esquerda e informações sobre gestão de saúde e acesso à direita',work:'A tela reúne os campos de usuário e senha e o botão “Entrar no Sistema” em um único painel.',url:'https://vtpsystem.com.br/login.php',linkLabel:'Ver login',screen:'vtp'},
 ]
 
 // Cor, pergunta, percurso e detalhe de cada peça, na ordem da vitrine.
@@ -25,6 +27,8 @@ export const stories = [
  [202,'Transporte → Embalagem → Caminhão','Como mostrar o caminho de uma encomenda dentro da operação?', 'A rolagem conduz a visita por cenas de transporte, embalagem e expedição.', 'A cena do caminhão encerra a sequência que começa no elevador.'],
  [18,'Cardápio → Ingredientes → Escolha','O que diferencia um espeto do outro?', 'O cardápio apresenta os pratos e descreve o que vai à brasa.', 'A descrição do cupim destaca a defumação e a crosta de queijo coalho.'],
  [44,'Categoria → Exames → Contato','Por onde começar para tirar a primeira habilitação?', 'O aluno identifica a categoria desejada e consulta os serviços antes de falar com a autoescola.', 'A página associa a categoria A à moto e a B ao carro.'],
+ [211,'Google → Site → Cartão digital','Como encontrar a Elétrica Bassani e indicar a empresa a alguém?', 'Quem encontra a empresa no Google pode conhecer os serviços no site e compartilhar o cartão digital.', 'O raio da capa remete aos serviços elétricos da Bassani.'],
+ [205,'Usuário → Senha → Entrar','Como deixar claro onde entrar e para que serve o sistema?', 'O formulário pede o nome de usuário e a senha. Ao lado, dois blocos apresentam a gestão de saúde e o acesso ao sistema.', 'O botão azul ocupa a largura dos campos e fica logo abaixo da senha.'],
 ] as const
 
 export function storyStep(progress:number){
