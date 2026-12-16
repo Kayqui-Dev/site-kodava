@@ -38,23 +38,4 @@
 
 @media (prefers-reduced-motion:no-preference) {
   #brutus .cinema {height: 195svh}
-  @supports (animation-timeline: view()) {
-    #projetos {border-radius: var(--curve) var(--curve) 0 0; overflow: clip}
-    #inicio {view-timeline: --coast block}
-    #inicio .pin {
-      animation: retreat linear both;
-      animation-timeline: --coast;
-      animation-range: exit 0% exit 100%;
-    }
-    @keyframes retreat {to {transform: translateY(21svh)}}
-    .scene [data-reveal]:not(.work-tools h2) {
-      animation: enter-section linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry-crossing 24%;
-    }
-    @keyframes enter-section {
-      from {opacity: .55; transform: translateY(24px)}
-      to {opacity: 1; transform: none}
-    }
-  }
 }

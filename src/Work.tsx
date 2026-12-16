@@ -89,7 +89,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
    const el=section.current!
    const range=el.offsetHeight-el.firstElementChild!.clientHeight
    if(range<=0){setStep(i);return}
-   window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/6,behavior:'smooth'})
+   window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/6,behavior:'auto'})
  }
  const pointer=useRef<{x:number,y:number}|null>(null)
  const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)

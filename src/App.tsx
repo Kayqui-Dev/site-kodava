@@ -1,3 +1,4 @@
+import { installInertia } from './inertia'
 import { Journey } from './Journey'
 import { chapterNumber, readProgress } from './chapters'
 import { Tide } from './Tide'
@@ -216,6 +217,7 @@ function Hero() {
 }
 
 export function App() {
+ useEffect(installInertia, [])
  const [reference,setReference]=useState('')
  const [goal,choose]=useState(-1)
   return (
