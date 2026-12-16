@@ -21,7 +21,7 @@ const vertexShader = `
   }`
 const fragmentShader = `
   varying vec3 pos, normalV, eye, face;
-  float stripe(float x,float width){return 1.-smoothstep(0.,width,abs(x));}
+  float stripe(float x,float width){return 1.-smoothstep(0.,max(width,fwidth(x)),abs(x));}
   float fold(vec2 q){
     q+=.24*sin(3.9*q.yx + vec2(.8,-1.3));
     q+=.072*sin(8.3*q.yx+1.4);
@@ -59,6 +59,10 @@ const fragmentShader = `
     c*=1.-.46*edge;
     c+=vec3(.22,.63,1.)*(1.45*rim+.65*stripe(side+.59,.1));
     c=mix(c,vec3(.95,1.,1.),clamp(light+pow(f,5.),0.,1.));
+    // A refracted horizon and a narrow white glint travel across the bevel.
+    float line=t+.27+.08*vein;
+    c+=vec3(.12,.52,.85)*stripe(line,.055)*(.3+.7*edge);
+    c+=vec3(.78,.96,1.)*stripe(line-.042,.012)*(.18+.82*edge);
     // Polished, stacked facets along the depth of the letter.
     float z=abs(pos.z);
     c+=vec3(.58,.83,1.)*(stripe(z-.185,.009)+.65*stripe(z-.15,.006))*edge;
@@ -91,7 +95,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
   const isMobile = matchMedia('(max-width: 760px)').matches
   const renderer = new WebGLRenderer({
     canvas,
-    antialias: !isMobile,
+    antialias: true,
     alpha: true,
     powerPreference: 'low-power',
   })
@@ -121,7 +125,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     depth: 0.44,
     bevelSize: 0.049,
     bevelThickness: 0.06,
-    bevelSegments: 5,
+    bevelSegments: 9,
   })
   geo.translate(0, 0, -0.22)
   const mobile = matchMedia('(max-width: 760px)')
@@ -187,8 +191,8 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
       frame = requestAnimationFrame(draw)
   }
   const resize = new ResizeObserver(() => {
-    const limit = mobile.matches ? (light ? 384 : 512) : 1060
-    const ratio = mobile.matches ? (light ? 1 : 1.15) : 1.65
+    const limit = mobile.matches ? (light ? 576 : 800) : 1060
+    const ratio = mobile.matches ? (light ? 1.5 : 2) : 1.65
     const n = Math.min(limit, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, ratio)))
     droplets.forEach((ball, i) => {
       ball.visible = !mobile.matches || i < 3
