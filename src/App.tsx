@@ -79,6 +79,14 @@ export function GlassMenu() {
   }, [])
   return (
     <header ref={header} className={raised ? 'raised' : ''}>
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+        <defs>
+          <filter id="menu-water" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency=".017 .035" numOctaves="2" result="waves" />
+            <feDisplacementMap in="SourceGraphic" in2="waves" scale="14" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </defs>
+      </svg>
       <div className="bar wrap">
         <Brand />
         <div className={'glass' + (open ? ' open' : '')}>
