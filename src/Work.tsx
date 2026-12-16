@@ -116,7 +116,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
      </div>
     </div>
     <div className="story-title" aria-live="polite">
-      <span>Etapa {step+1} de {steps.length} · {steps[step]}</span>
+      <span>{steps[step]}</span>
       <h3 key={index+"-"+step}>{titles[step]}</h3>
     </div>
     <div className="steps" role="group" aria-label="Etapas do projeto"><button aria-label="Etapa anterior" disabled={!step} onClick={()=>jump(step-1)}><ArrowLeft size={16}/></button>{steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}/>)}<button aria-label="Próxima etapa" disabled={step===steps.length-1} onClick={()=>jump(step+1)}><ArrowRight size={16}/></button></div>
@@ -130,11 +130,11 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
       if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)next(dx<0?1:-1)
       pointer.current=null
     }} onPointerCancel={()=>pointer.current=null} onLostPointerCapture={()=>pointer.current=null}>
-      <figure key={index} className={project.screen||"photo"} data-project={index}>
+      <figure key={index} className={project.mobile ? `screens ${project.screen ?? ""}` : project.screen || "photo"} data-project={index}>
        <img draggable="false" src={project.image} alt={project.alt} loading="eager" fetchPriority="high" />
-       {index===1&&<figcaption>Capril Sparta</figcaption>}
-       {index===5&&<figcaption>Kodava</figcaption>}
-       {(index===1||index===5||project.illustrated)&&<small>Capa ilustrada</small>}
+       {project.mobile && <img className="phone" draggable="false" src={project.mobile} alt="" />}
+       {project.illustrated&&<figcaption>Kodava</figcaption>}
+       {project.illustrated&&<small>Capa ilustrada</small>}
       </figure>
       {step===2&&<span className="flow">{flow}</span>}
     </div>

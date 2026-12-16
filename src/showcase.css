@@ -30,13 +30,10 @@ h2 .editorial{color:var(--blue)}
 .capture figure.brutus{background:radial-gradient(ellipse at 50% 40%,#895b37,#2f1b15 80%)}
 .capture figure.glass-shop{background:radial-gradient(ellipse at 50% 40%,#65bafa,#083450)}
 .capture figure.acai{background:radial-gradient(ellipse at 50% 40%,#9762cd,#2b1a4e)}
-.capture :is(.brutus,.glass-shop,.acai) img{
+.capture :is(.glass-shop,.acai) img{
  width:auto;height:auto;max-width:92%;max-height:88%;inset:auto;box-shadow:0 14px 50px #0009;border-radius:10px;transform:perspective(1600px) rotateY(-8deg) rotateZ(2deg)
 }
-.capture [data-project="3"] img{object-position:50% 30%}
-.capture [data-project="4"] img{object-position:50% 76%}
 .capture figcaption{position:relative;font:italic 600 clamp(48px,8vw,138px)/1 var(--serif);letter-spacing:-.055em;text-shadow:0 3px 30px #10231a99;color:white}
-.capture [data-project="1"] img{filter:brightness(.68)}
 .capture [data-project="5"] img+figcaption{font:700 clamp(48px,7vw,118px)/1 var(--sans)}
 .capture small{position:absolute;bottom:18px;right:18px;letter-spacing:.02em}
 @keyframes unveil{from{clip-path:polygon(0 0,0 0,0 100%,0 100%);transform:scale(1.09)}to{clip-path:polygon(0 0,120% 0,100% 100%,0 100%)}}
@@ -141,9 +138,7 @@ h2 .editorial{color:var(--blue)}
  .pagination button{width:44px;height:44px}
  .pagination span{margin-right:4px;font-size:14px}
  .capture{height:clamp(355px,49svh,128vw);margin:20px 0;border-radius:15px}
- .capture [data-project="0"] img{object-position:50% center}
- .capture :is(.brutus,.glass-shop,.acai) img{max-width:95%;transform:perspective(800px) rotateY(-9deg) rotateZ(-4deg)}
- .capture [data-project="3"] img{object-position:52% 50%}
+ .capture :is(.glass-shop,.acai) img{max-width:95%;transform:perspective(800px) rotateY(-9deg) rotateZ(-4deg)}
  .caption{display:block}
  .caption span{font-size:15px}
  .caption h3{font-size:32px}

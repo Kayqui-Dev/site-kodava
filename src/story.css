@@ -87,3 +87,29 @@
 }
 header[data-in-work] .logbook {display:none}
 .reel .capture .vtp img {object-fit:contain;background:#c5e3fc}
+
+.reel .capture .screens {
+ container-type:size;
+ background:radial-gradient(ellipse at 60% 40%,#ffffff24,transparent 80%),#0002;
+}
+.screens img {
+ inset:auto;
+ width:min(78cqw,135cqh);
+ height:auto;
+ left:4%;
+ border:1px solid #ffffff50;
+ border-radius:2cqh;
+ box-shadow:0 2cqh 6cqh #0005;
+}
+.screens .phone {
+ left:auto;
+ right:4%;
+ width:min(24cqw,43cqh);
+ border:solid #121721 clamp(2px,.6cqh,5px);
+ border-radius:4cqh;
+}
+.reel[data-step="3"] .screens .phone {transform-origin:right center}
+.screens.brutus img {transform:perspective(1600px) rotateY(-8deg) rotateZ(2deg)}
+@media(max-width:850px){
+ .screens.brutus img {transform:perspective(800px) rotateY(-9deg) rotateZ(-4deg)}
+}
