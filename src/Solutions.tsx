@@ -8,7 +8,7 @@ export const goals=[
 export function Solutions({choose}:{choose:(goal:number)=>void}){
  const [tab,show]=useState(0)
  const option=goals[tab]
- return <section className="solutions" id="solucoes">
+ return <section className="solutions">
   <div className="section wrap split">
    <div>
     <h2 data-reveal>O que seu site <span className="editorial">precisa fazer?</span></h2>
@@ -34,7 +34,7 @@ export function Solutions({choose}:{choose:(goal:number)=>void}){
 }
 
 export function Process(){
- return <section className="process" id="processo">
+ return <section className="process">
    <div className="wrap section split">
     <h2 data-reveal>Da conversa <span className="editorial">ao site no ar.</span></h2>
     <ol>

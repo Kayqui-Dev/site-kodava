@@ -8,3 +8,4 @@ if (root.hasChildNodes()) hydrateRoot(root, <App />)
 else createRoot(root).render(<App />)
 import './motion.css'
 import './showcase.css'
+import './tide.css'

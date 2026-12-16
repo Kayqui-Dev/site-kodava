@@ -114,7 +114,8 @@ export function mountOcean(canvas:HTMLCanvasElement){
  let period=1000/30
  function animate(now:number){
   frame=0
-  if(!visible||document.hidden)return
+  // Hero e sticky: continua "visivel" atras de Projetos. Pausa quando coberto.
+  if(!visible||document.hidden||scrollY>innerHeight*.5)return
   if(now-last>=period-1||!last||reduced.matches){
    time+=Math.min(64,now-last)*.001
    last=now
@@ -126,14 +127,14 @@ export function mountOcean(canvas:HTMLCanvasElement){
  function sync(){
    if(frame)cancelAnimationFrame(frame)
    last=0
-   if(visible&&!document.hidden)frame=requestAnimationFrame(animate)
+   if(visible&&!document.hidden&&scrollY<=innerHeight*.5)frame=requestAnimationFrame(animate)
  }
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; sync()})
  observer.observe(canvas)
  const resize=new ResizeObserver(()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight
-  const ratio=Math.min(devicePixelRatio, w<760?1.45:1,1600/w)
-  period=1000/(w<760||navigator.hardwareConcurrency<=4?30:45)
+  const ratio=Math.min(devicePixelRatio, w<760?1:1,1200/w)
+  period=1000/(w<760||navigator.hardwareConcurrency<=4?24:45)
   water.resize(Math.round(w*ratio),Math.round(h*ratio),w/h)
   sync()
  })
@@ -147,7 +148,8 @@ export function mountOcean(canvas:HTMLCanvasElement){
  }
  hero.addEventListener('pointerdown',pointer,opt)
  hero.addEventListener('pointermove',pointer,opt)
- window.addEventListener('scroll',()=>{if(!reduced.matches)scroll=Math.min(1,scrollY/innerHeight)},opt)
+ let covered=false
+ window.addEventListener('scroll',()=>{if(!reduced.matches)scroll=Math.min(1,scrollY/innerHeight);const c=scrollY>innerHeight*.5;if(c!==covered){covered=c;sync()}},opt)
  document.addEventListener('visibilitychange',sync,opt)
  reduced.addEventListener('change',sync,opt)
  canvas.addEventListener('webglcontextrestored',sync,opt)

@@ -88,9 +88,10 @@ const waterShader = `
   }`
 
 export function mountCrystal(canvas: HTMLCanvasElement) {
+  const isMobile = matchMedia('(max-width: 760px)').matches
   const renderer = new WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !isMobile,
     alpha: true,
     powerPreference: 'low-power',
   })
@@ -127,7 +128,7 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
   const light = navigator.hardwareConcurrency <= 4
   const glass = new ShaderMaterial({ vertexShader, fragmentShader })
   const drop = new ShaderMaterial({ vertexShader, fragmentShader: waterShader, transparent: true })
-  const sphere = new SphereGeometry(1, 32, 24)
+  const sphere = new SphereGeometry(1, isMobile ? 20 : 32, isMobile ? 14 : 24)
   cluster.add(new Mesh(geo, glass))
   const droplets = [
     [-1.092, 0.61, .28, .041, 1.18],
@@ -181,14 +182,16 @@ export function mountCrystal(canvas: HTMLCanvasElement) {
     if (!held && Math.abs(speed) > 0.0005 && !reduced.matches) queue()
   }
   function queue() {
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw)
+    // Hero sticky segue intersectando atras de Projetos: nao renderizar coberto.
+    if (!frame && visible && !document.hidden && scrollY <= innerHeight * 0.5)
+      frame = requestAnimationFrame(draw)
   }
   const resize = new ResizeObserver(() => {
-    const limit = mobile.matches ? (light ? 448 : 640) : 1060
-    const ratio = mobile.matches ? (light ? 1 : 1.4) : 1.65
+    const limit = mobile.matches ? (light ? 384 : 512) : 1060
+    const ratio = mobile.matches ? (light ? 1 : 1.15) : 1.65
     const n = Math.min(limit, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, ratio)))
     droplets.forEach((ball, i) => {
-      ball.visible = !mobile.matches || i < (light ? 3 : 5)
+      ball.visible = !mobile.matches || i < 3
     })
     if (canvas.width !== n || canvas.height !== n) renderer.setSize(n, n, false)
     queue()

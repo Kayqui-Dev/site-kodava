@@ -50,3 +50,11 @@
 }
 .ocean:not(.painted){opacity:0}
 .ocean{transition:opacity .36s ease-out}
+
+/* Clean mobile: menos blur fixo e sem animacao scroll-driven em foto grande */
+@media(max-width:760px){
+ .glass:before,.raised .bar:before,.glass nav:before{-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+ .turn-hint{backdrop-filter:none;background:#eef5ffE6}
+ .capture .photo img,.after img,.currents,.device{animation:none}
+ .capture figure{animation-duration:.45s}
+}

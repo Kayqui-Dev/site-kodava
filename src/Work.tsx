@@ -66,8 +66,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
  const pointer=useRef<{x:number,y:number}|null>(null)
  const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)
  return <>
-  <Ticker/>
-  <section id="projetos" className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
+  <section className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
   }}>
    <div className="wrap reel">
@@ -90,7 +89,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
       pointer.current=null
     }} onPointerCancel={()=>pointer.current=null}>
       <figure key={index} className={project.screen||"photo"} data-project={index}>
-       <img draggable="false" src={project.image} alt={project.alt} loading="lazy" />
+       <img draggable="false" src={project.image} alt={project.alt} loading="lazy" decoding="async" />
        {index===1&&<figcaption>Capril Sparta</figcaption>}
        {index===5&&<figcaption>Kodava</figcaption>}
        {(index===1||index===5)&&<small>Capa ilustrada</small>}
@@ -103,34 +102,34 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
     </div>
     <div className="strip">
      {projects.map((p,i)=><button key={p.name} aria-label={p.name} title={p.name} aria-pressed={i===index} onClick={()=>select(i)}>
-       <img src={p.image} loading="lazy" alt=""/>
+       <img src={p.image} loading="lazy" decoding="async" fetchPriority="low" alt=""/>
      </button>)}
     </div>
    </div>
   </section>
-  <Film/>
+  <Ticker/>
  </>
 }
 
-function Film(){
+export function Film(){
  const reel=useRef<HTMLElement>(null)
  useEffect(()=>{
   gsap.registerPlugin(ScrollTrigger)
   const mm=gsap.matchMedia()
   mm.add('(prefers-reduced-motion: no-preference)',()=>{
-   const timeline=gsap.timeline({scrollTrigger:{trigger:reel.current,start:'top top',end:'bottom bottom',scrub:.24,invalidateOnRefresh:true},defaults:{ease:'none'}})
-   timeline.to('.room',{scale:1.8,duration:.7},0)
+   const timeline=gsap.timeline({scrollTrigger:{trigger:'#brutus',start:'top top',end:'bottom bottom',scrub:.12,invalidateOnRefresh:true},defaults:{ease:'none'}})
+   timeline.to('.room',{scale:1.45,duration:.7},0)
      .to('.room',{opacity:0,duration:.36},.32)
-     .fromTo('.cut',{scale:1.04,opacity:0},{opacity:.63,scale:1.32,duration:.5},.28)
+     .fromTo('.cut',{scale:1.04,opacity:0},{opacity:.63,scale:1.18,duration:.5},.28)
      .from('.film-copy .word',{opacity:0,y:28,stagger:.056,duration:.15},.52)
-     .to('.cut',{scale:1.46,duration:.26},.78)
+     .to('.cut',{scale:1.28,duration:.26},.78)
   },reel)
   return ()=>mm.revert()
  },[])
  return <section className="cinema" ref={reel} aria-label="Barbearia BRUTUS">
    <div className="film">
-    <img loading="lazy" className="room" src="./interior-1200.webp" alt="Interior de barbearia com poltronas e espelhos"/>
-    <img loading="lazy" className="cut" src="./fade-1200.webp" alt="Barbeiro fazendo o acabamento do corte"/>
+    <img loading="lazy" decoding="async" className="room" src="./interior-1200.webp" alt="Interior de barbearia com poltronas e espelhos"/>
+    <img loading="lazy" decoding="async" className="cut" src="./fade-1200.webp" alt="Barbeiro fazendo o acabamento do corte"/>
     <h2 className="film-copy">{'Da busca ao primeiro contato.'.split(' ').map(t=><span className="word" key={t}>{t} </span>)}</h2>
    </div>
  </section>
@@ -139,7 +138,7 @@ function Film(){
 export function Compare() {
   const [split, setSplit] = useState(47)
   return (
-    <section id="comparar" className="compare wrap section">
+    <section className="compare wrap section">
       <div className="comparison-copy">
         <h2 data-reveal>
           O que muda <span className="editorial">com um site?</span>

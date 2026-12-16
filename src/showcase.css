@@ -99,12 +99,14 @@ h2 .editorial{color:var(--blue)}
 .process h3{font-weight:600;font-size:clamp(26px,2.35vw,42px);letter-spacing:-.035em}
 .process p{font-size:clamp(17px,1.32vw,21px);margin-top:10px;max-width:42ch}
 .currents{position:absolute;z-index:-1;bottom:-8%;left:-10%;width:130%;height:60%;stroke:#b8edff4f;fill:none;stroke-width:1;mask-image:linear-gradient(90deg,black 38%,transparent 62%)}
+@media (prefers-reduced-motion:no-preference) and (min-width:761px){
 @supports(animation-timeline:view()){
  .currents,.device{animation:glide linear both;animation-timeline:view()}
  @keyframes glide{from{translate:0 10%;rotate:4deg}to{translate:0 -10%;rotate:-7deg}}
 }
+}
 .contact{background:var(--mist);isolation:isolate;position:relative;overflow:hidden}
-.contact:before{content:'';position:absolute;inset:0;z-index:-1;background:url('/sea.webp') bottom center/100% 116%;mask-image:linear-gradient(transparent,#000 98%)}
+.contact:before{content:'';position:absolute;inset:0;z-index:-1;background:url('../sea.webp') bottom center/100% 116%;mask-image:linear-gradient(transparent,#000 98%)}
 .contact h2{margin-bottom:44px}
 .contact .editorial{display:inline}
 .contact .split{align-items:start;gap:6%}
@@ -165,7 +167,7 @@ h2 .editorial{color:var(--blue)}
  .section{padding-block:88px 72px}
  .process li{gap:16px;padding-block:22px}
  .currents{opacity:.42;height:42%}
- .contact:before{background-image:url('/sea-mobile.webp');background-size:100% auto;background-repeat:no-repeat}
+ .contact:before{background-image:url('../sea-mobile.webp');background-size:100% auto;background-repeat:no-repeat}
  .contact h2{margin-bottom:28px}
  .contact .editorial{display:block}
  .contact .split{gap:30px}
@@ -210,9 +212,11 @@ h2 .editorial{color:var(--blue)}
 .comparison:has(.after[aria-hidden=true]) .before{justify-content:center;padding:0 12%}
 .comparison:has(.after[aria-hidden=true]) .before :is(strong,p){max-width:100%}
 .comparison:has(.after[aria-hidden=true]) .search{width:min(100%,420px)}
+@media (prefers-reduced-motion:no-preference) and (min-width:761px){
 @supports(animation-timeline:view()){
  .capture .photo img,.after img{animation:parallax linear both;animation-timeline:view()}
  @keyframes parallax{from{transform:scale(1.09) translateY(-4%)}to{transform:scale(1.09) translateY(4%)}}
+}
 }
 @media(max-width:760px) and (min-width:440px){
  .capture{height:min(76vw,64svh);min-height:450px}

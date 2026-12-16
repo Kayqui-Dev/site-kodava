@@ -760,9 +760,6 @@ h2 {
   line-height: 1.04;
 }
 
-.revealed {
-  animation: rise 0.75s var(--ease);
-}
 .ticker {
   position: relative;
   background: var(--night);

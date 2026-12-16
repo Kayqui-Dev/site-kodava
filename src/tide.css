@@ -1,0 +1,128 @@
+.logbook {
+  position: fixed;
+  right: calc(var(--gutter) / 2);
+  top: 50%;
+  transform: translate(50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: white;
+  background: #061939df;
+  border: 1px solid #ffffff35;
+  border-radius: 40px;
+  padding: 14px 4px;
+  width: 46px;
+  font: 600 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.logbook b {font-size: 18px}
+.logbook i {height: min(19svh, 160px); width: 2px; background: #ffffff40}
+.logbook i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: #55dfff;
+  transform: scaleY(var(--read, 0));
+  transform-origin: top;
+}
+.tide {position: relative; background: var(--night)}
+.tide-frame {
+  height: 100svh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+  color: white;
+}
+.tide-frame > * {position: absolute}
+.swell {
+  inset: -5% -20% -30%;
+  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+  background: radial-gradient(ellipse at 50% 35%, #318eff, var(--blue) 44%, #00298b 80%);
+  box-shadow: 0 -8px #57dfff, 0 -24px #1267fc;
+}
+.tide-title {
+  font-size: 22vw;
+  font-weight: 700;
+  letter-spacing: -.09em;
+  padding-right: .09em;
+  line-height: 1;
+}
+.tide-k {width: min(24vw, 36svh); transform: rotate(-9deg)}
+.wake {
+  width: min(42vw, 54svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff8;
+  box-shadow: 0 0 0 1.8vw #ffffff14, 0 0 0 5vw #ffffff0c;
+}
+.drifter {
+  width: min(21vw, 32svh);
+  background: var(--night);
+  border: 1px solid #fff6;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px #0016434d;
+  font-size: clamp(11px, 1vw, 16px);
+}
+.drifter img {display: block; width: 100%; aspect-ratio: 2; object-fit: cover; object-position: top}
+.drifter span {display: block; padding: .6em 1em}
+.drifter:nth-child(4) {left: 8%; top: 14%; rotate: -12deg}
+.drifter:nth-child(5) {right: 11%; top: 11%; rotate: 9deg; --drift: 12svh}
+.drifter:nth-child(6) {left: 13%; bottom: 10%; rotate: 8deg; --drift: 9svh}
+.drifter:nth-child(7) {right: 6%; bottom: 13%; rotate: -9deg}
+.tide-label {bottom: 5%; font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: .16em}
+.contact .choices {
+  padding: clamp(20px, 3vw, 52px);
+  background: #f8fbffed;
+  border: 1px solid white;
+  border-radius: 28px;
+}
+@media(max-width:1020px) {
+  .logbook {right: 10px; width: 20px; font-size: 10px; padding: 9px 0; gap: 6px}
+  .logbook b {font-size: 12px}
+  .logbook span {writing-mode: vertical-rl}
+  .logbook i {height: 70px}
+  header:has(.glass.open) .logbook {display: none}
+}
+@media(max-aspect-ratio: 4/5) {
+  .drifter {width: 36vw}
+  .tide-k {width: 38vw}
+  .wake {width: 62vw}
+  .drifter:nth-child(4) {left: 5%; top: 20%}
+  .drifter:nth-child(5) {right: 6%; top: 17%}
+  .drifter:nth-child(6) {left: 6%; bottom: 18%}
+  .drifter:nth-child(7) {right: 5%; bottom: 21%}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline: view()) {
+    .tide {height: 185svh; view-timeline: --tide block}
+    .tide-frame {position: sticky; top: 0}
+    .tide-frame > :not(.tide-label) {
+      animation: var(--effect, drift) linear both;
+      animation-timeline: --tide;
+      animation-range: entry 50% exit 50%;
+    }
+    .swell {--effect: surge}
+    .tide-title {--effect: stretch}
+    .tide-k {--effect: spin-k}
+    .wake {--effect: ripple}
+    @keyframes surge {
+      from {transform: translateY(76%) rotate(-10deg)}
+      42%,58% {transform: none}
+      to {transform: translateY(87%) rotate(12deg)}
+    }
+    @keyframes stretch {from {transform: scale(.58)} to {transform: scale(1.35)}}
+    @keyframes spin-k {from {transform: rotate(-24deg) scale(.72)} to {transform: rotate(12deg) scale(1.18)}}
+    @keyframes ripple {from {transform: scale(.3)} to {transform: scale(2); opacity: 0}}
+    @keyframes drift {
+      from {transform: translateY(var(--drift,-16svh)) rotate(-10deg)}
+      to {transform: translateY(calc(-1 * var(--drift,-16svh))) rotate(9deg)}
+    }
+  }
+}
+.logbook small {margin-top: -5px; color: #a7dfff}
+@media(max-width:1020px) {
+  .logbook small {margin-top: -3px; font-size: 9px}
+}

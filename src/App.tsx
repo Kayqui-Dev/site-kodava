@@ -1,6 +1,9 @@
+import { chapterNumber, readProgress } from './chapters'
+import { Tide } from './Tide'
+import { Scene } from './Camera'
 import { Brand, WhatsApp } from './Brand'
 import {Solutions, Process} from './Solutions'
-import { Work, Compare } from './Work'
+import { Work, Film, Compare } from './Work'
 import { Questions, Contact, Footer } from './Contact'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowDownRight, Rotate3d } from 'lucide-react'
@@ -21,20 +24,24 @@ export function GlassMenu() {
   const [open, setOpen] = useState(false),
     [active, setActive] = useState('inicio'),
     [raised, setRaised] = useState(false)
+  const percent = useRef<HTMLSpanElement>(null)
   const header = useRef<HTMLElement>(null),
     button = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     let frame = 0
-    const sections = links.map(([id]) => document.getElementById(id))
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('.scene:not(#brutus), .tide'))
     const update = () => {
       frame = 0
       const end = document.documentElement.scrollHeight - innerHeight
       const current = sections
         .filter((s) => s && s.getBoundingClientRect().top <= innerHeight * 0.42)
         .pop()
-      setActive(end > 0 && scrollY >= end - 5 ? 'contato' : current?.id || 'inicio')
+      setActive(end > 0 && scrollY >= end - 5 ? 'contato' : current?.dataset.chapter || current?.id || 'inicio')
       setRaised(scrollY > 60)
-      header.current?.style.setProperty('--read', String(scrollY / Math.max(1, end)))
+      const progress = readProgress(scrollY, end)
+      header.current?.style.setProperty('--read', String(progress))
+      const value = Math.round(progress * 100) + '%'
+      if (percent.current && percent.current.textContent !== value) percent.current.textContent = value
     }
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -97,7 +104,12 @@ export function GlassMenu() {
         </div>
         <WhatsApp compact />
       </div>
-      <div className="progress" />
+      <div className="logbook" aria-hidden="true">
+        <b>0{chapterNumber(active)}</b>
+        <small>/06</small>
+        <i />
+        <span ref={percent}>0%</span>
+      </div>
     </header>
   )
 }
@@ -111,7 +123,10 @@ function Sculpture() {
       setFallback(true)
       return
     }
-    return mountCrystal(canvas)
+    let dispose: (() => void) | undefined
+    const idle = window.requestIdleCallback?.(() => { dispose = mountCrystal(canvas) }, { timeout: 900 })
+    const timer = idle === undefined ? setTimeout(() => { dispose = mountCrystal(canvas) }, 450) : 0
+    return () => { if (idle !== undefined) cancelIdleCallback(idle); clearTimeout(timer); dispose?.() }
   }, [])
   return (
     <div className="sculpture">
@@ -148,9 +163,14 @@ export function Words({ text }: { text: string }) {
 
 function Hero() {
   const sea=useRef<HTMLCanvasElement>(null)
-  useEffect(()=>mountOcean(sea.current!),[])
+  useEffect(()=>{
+    let dispose: (() => void) | undefined
+    const idle = window.requestIdleCallback?.(() => { dispose = mountOcean(sea.current!) }, { timeout: 900 })
+    const timer = idle === undefined ? setTimeout(() => { dispose = mountOcean(sea.current!) }, 450) : 0
+    return () => { if (idle !== undefined) cancelIdleCallback(idle); clearTimeout(timer); dispose?.() }
+  },[])
   return (
-    <section id="inicio" className="hero">
+    <section className="hero">
       <picture>
         <source media="(max-width: 760px)" srcSet="./sea-mobile.webp" />
         <img
@@ -197,20 +217,6 @@ function Hero() {
 export function App() {
  const [reference,setReference]=useState('')
  const [goal,choose]=useState(-1)
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const item of entries)
-          if (item.isIntersecting) {
-            item.target.classList.add('revealed')
-            io.unobserve(item.target)
-          }
-      },
-      { threshold: 0.2 },
-    )
-    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el))
-    return () => io.disconnect()
-  }, [])
   return (
     <>
       <a className="skip" href="#conteudo">
@@ -218,13 +224,15 @@ export function App() {
       </a>
       <GlassMenu />
       <main id="conteudo">
-        <Hero />
-        <Work onReference={setReference} />
-        <Compare />
-        <Solutions choose={choose}/>
-        <Process/>
-        <Questions />
-        <Contact reference={reference} setReference={setReference} goal={goal} choose={choose}/>
+        <Scene id="inicio"><Hero /></Scene>
+        <Tide />
+        <Scene id="projetos"><Work onReference={setReference} /></Scene>
+        <Scene id="brutus"><Film /></Scene>
+        <Scene id="comparar"><Compare /></Scene>
+        <Scene id="solucoes"><Solutions choose={choose}/></Scene>
+        <Scene id="processo"><Process/></Scene>
+        <Scene id="duvidas"><Questions /></Scene>
+        <Scene id="contato"><Contact reference={reference} setReference={setReference} goal={goal} choose={choose}/></Scene>
       </main>
       <Footer />
     </>

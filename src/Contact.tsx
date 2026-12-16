@@ -34,7 +34,7 @@ const questions = [
 export function Questions() {
   const [open, setOpen] = useState<number[]>([0])
   return (
-    <section id="duvidas" className="wrap section split faq">
+    <section className="wrap section split faq">
       <h2 data-reveal>Dúvidas <span className="editorial">frequentes</span></h2>
       <div>
         {questions.map(([q, a], i) => {
@@ -73,7 +73,7 @@ interface Order {
 export function Contact({reference,setReference,goal,choose}:Order){
  const [company,setCompany]=useState('')
  const message='Olá, Kodava! Quero um orçamento para '+(company.trim()?'o site da empresa '+company.trim():'um site')+'.'+(goal>=0?' Meu objetivo é '+goals[goal].goal+'.':' Gostaria de ajuda para escolher o tipo de site.')+(reference?' Gostei do projeto '+reference+' e quero usá-lo como referência.':'')
- return <section className="contact" id="contato">
+ return <section className="contact">
    <div className="wrap section">
     <h2 data-reveal>Monte <span className="editorial">seu pedido.</span></h2>
     <div className="split">
