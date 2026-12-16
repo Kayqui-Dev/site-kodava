@@ -6,7 +6,7 @@ export function Tide() {
       <div className="swell" />
       <div className="tide-title">KODAVA</div>
       <div className="wake" />
-      {[1,2,9,0].map(index => {
+      {[1, 10, 3, 2, 9, 4, 8, 0].map(index => {
         const project = projects[index]
         return <div className="drifter" key={index}>
           <img loading="lazy" decoding="async" src={project.image} alt="" />

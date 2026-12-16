@@ -14,27 +14,17 @@
   @keyframes depth {to {transform:translateY(-16svh) scale(.68)}}
   @keyframes depart {to {translate:-32vw -9svh;opacity:0}}
 
-  /* The last thumbnail and the first portfolio capture share the Look Facas screenshot. */
-  .tide-frame .drifter:nth-child(7) {
-    --effect:handoff;
-    animation-range:entry 50% exit 40%;
-  }
-  @keyframes handoff {
-    from {transform:translateY(-16svh) rotate(-10deg)}
-    70% {transform:translateY(4svh)}
-    to {transform:translate(-6vw,28svh) scale(2.25)}
-  }
   .tide-title {--effect:crossing}
   .tide-k {--effect:emerge}
   @keyframes crossing {
-    from {transform:translateX(60vw) scale(2.3)}
+    from {transform:translateX(60vw) scale(1.1)}
     50% {transform:none}
     to {transform:translateX(-74vw) scale(.65)}
   }
   @keyframes emerge {
-    from {transform:translate(18vw,-24svh) rotate(22deg) scale(3)}
+    from {transform:rotate(22deg) scale(.72)}
     54% {transform:rotate(-9deg)}
-    to {transform:translateY(32svh) rotate(-32deg) scale(.24)}
+    to {transform:rotate(-32deg) scale(.24)}
   }
 
   :is(.work-tools h2,.reel .capture,.film,.compare,.solutions .split,

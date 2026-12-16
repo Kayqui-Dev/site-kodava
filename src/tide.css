@@ -43,13 +43,13 @@
   box-shadow: 0 -8px #57dfff, 0 -24px #1267fc;
 }
 .tide-title {
-  font-size: 22vw;
+  font-size: min(22vw, 25svh);
   font-weight: 700;
   letter-spacing: -.09em;
   padding-right: .09em;
   line-height: 1;
 }
-.tide-k {width: min(24vw, 36svh); transform: rotate(-9deg)}
+.tide-k {width: min(24vw, 23svh); transform: rotate(-9deg)}
 .wake {
   width: min(42vw, 54svh);
   aspect-ratio: 1;
@@ -58,20 +58,25 @@
   box-shadow: 0 0 0 1.8vw #ffffff14, 0 0 0 5vw #ffffff0c;
 }
 .drifter {
-  width: min(21vw, 32svh);
   background: var(--night);
   border: 1px solid #fff6;
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 12px 32px #0016434d;
   font-size: clamp(11px, 1vw, 16px);
+  line-height: 1.15;
 }
 .drifter img {display: block; width: 100%; aspect-ratio: 2; object-fit: cover; object-position: top}
 .drifter span {display: block; padding: .6em 1em}
-.drifter:nth-child(4) {left: 8%; top: 14%; rotate: -12deg}
-.drifter:nth-child(5) {right: 11%; top: 11%; rotate: 9deg; --drift: 12svh}
-.drifter:nth-child(6) {left: 13%; bottom: 10%; rotate: 8deg; --drift: 9svh}
-.drifter:nth-child(7) {right: 6%; bottom: 13%; rotate: -9deg}
+/* Two arcs leave the center free for the wordmark and K. */
+.drifter {width: min(19vw, 26svh); rotate: -4deg; --drift: 1svh}
+.drifter:nth-child(even) {rotate: 4deg; --drift: -1svh}
+.drifter:nth-child(-n+7) {top: 15%}
+.drifter:nth-child(n+8) {bottom: 13%}
+.drifter:nth-child(4n) {left: 5%}
+.drifter:nth-child(4n+1) {left: 28%}
+.drifter:nth-child(4n+2) {right: 28%}
+.drifter:nth-child(4n+3) {right: 5%}
 .tide-label {bottom: 5%; font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: .16em}
 .contact .choices {
   padding: clamp(20px, 3vw, 52px);
@@ -87,13 +92,22 @@
   header:has(.glass.open) .logbook {display: none}
 }
 @media(max-aspect-ratio: 4/5) {
-  .drifter {width: 36vw}
-  .tide-k {width: 38vw}
+  .tide-k {width: min(36vw, 16svh)}
   .wake {width: 62vw}
-  .drifter:nth-child(4) {left: 5%; top: 20%}
-  .drifter:nth-child(5) {right: 6%; top: 17%}
-  .drifter:nth-child(6) {left: 6%; bottom: 18%}
-  .drifter:nth-child(7) {right: 5%; bottom: 21%}
+  .drifter {
+    width: min(36vw, 17svh);
+    border-radius: 9px;
+    font-size: clamp(9px, 1.3svh, 12px);
+  }
+  .drifter span {padding: .4em .55em}
+  .drifter:nth-child(even) {left: 8%; right: auto}
+  .drifter:nth-child(odd) {right: 8%; left: auto}
+  .drifter:nth-child(-n+5) {top: 12%}
+  .drifter:nth-child(6), .drifter:nth-child(7) {top: 26%}
+  .drifter:nth-child(8), .drifter:nth-child(9) {bottom: 26%}
+  .drifter:nth-child(n+10) {bottom: 12%}
+  .drifter:nth-child(4n+2) {left: 13%}
+  .drifter:nth-child(4n+1) {right: 13%}
 }
 @media(prefers-reduced-motion:no-preference) {
   @supports (animation-timeline: view()) {
@@ -117,8 +131,8 @@
     @keyframes spin-k {from {transform: rotate(-24deg) scale(.72)} to {transform: rotate(12deg) scale(1.18)}}
     @keyframes ripple {from {transform: scale(.3)} to {transform: scale(2); opacity: 0}}
     @keyframes drift {
-      from {transform: translateY(var(--drift,-16svh)) rotate(-10deg)}
-      to {transform: translateY(calc(-1 * var(--drift,-16svh))) rotate(9deg)}
+      from {transform: translateY(var(--drift))}
+      to {transform: translateY(calc(-1 * var(--drift)))}
     }
   }
 }
