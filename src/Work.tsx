@@ -134,7 +134,7 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
        <img draggable="false" src={project.image} alt={project.alt} loading="eager" fetchPriority="high" />
        {index===1&&<figcaption>Capril Sparta</figcaption>}
        {index===5&&<figcaption>Kodava</figcaption>}
-       {(index===1||index===5)&&<small>Capa ilustrada</small>}
+       {(index===1||index===5||project.illustrated)&&<small>Capa ilustrada</small>}
       </figure>
       {step===2&&<span className="flow">{flow}</span>}
     </div>
