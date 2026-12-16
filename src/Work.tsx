@@ -12,7 +12,7 @@ import {
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-import {projects} from './projects'
+import {projects, stories, storyStep} from './projects'
 const phrases = [
   'Sites sob medida',
   'Catálogos digitais',
@@ -60,25 +60,58 @@ function Ticker() {
   )
 }
 
+const steps = ['Capa','Problema','Processo','Detalhe','Resultado','Contato']
+
 export function Work({onReference}:{onReference:(name:string)=>void}) {
  const [index,select]=useState(0)
  const project=projects[index]
+ const [step,setStep]=useState(0)
+ const section=useRef<HTMLElement>(null)
+ const [hue,flow,problem,process,detail]=stories[index]
+ const titles=[project.name,'O desafio','O percurso','Em detalhe','O resultado','Seu projeto']
+ const copy=[flow,problem,process,detail,project.work,'O que você levaria deste projeto para o seu site? Use a referência para começar a conversa.']
+ useEffect(()=>{
+   const el=section.current!
+   let previous=-1
+   const sync=()=>{
+     const range=el.offsetHeight-el.firstElementChild!.clientHeight
+     if(range<=0){previous=-1;return}
+     const progress=-el.getBoundingClientRect().top/range
+     const current=storyStep(progress)
+     if(previous!==current){previous=current;setStep(current)}
+   }
+   const observer=new ResizeObserver(sync)
+   observer.observe(el)
+   window.addEventListener('scroll',sync,{passive:true})
+   return ()=>{observer.disconnect();window.removeEventListener('scroll',sync)}
+ },[])
+ function jump(i:number){
+   const el=section.current!
+   const range=el.offsetHeight-el.firstElementChild!.clientHeight
+   if(range<=0){setStep(i);return}
+   window.scrollBy({top:el.getBoundingClientRect().top+range*(i+.5)/6,behavior:'smooth'})
+ }
  const pointer=useRef<{x:number,y:number}|null>(null)
  const next=(dir:number)=>select(i=>(i+dir+projects.length)%projects.length)
  return <>
-  <section className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
+  <section ref={section} className="work" aria-label="Projetos" aria-roledescription="carrossel" onKeyDown={e=>{
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();next(e.key==='ArrowRight'?1:-1)}
   }}>
-   <div className="wrap reel">
+   <div className="reel" data-step={step} style={{backgroundColor:`hsl(${hue} 48% ${[14,8,18,11,21,10][step]}%)`, '--accent':`hsl(${hue} 86% 79%)`} as React.CSSProperties}>
     <div className="work-tools">
-     <h2 data-reveal>Projetos</h2>
+     <h2>Projetos</h2>
      <div className="pagination">
       <span>0{index+1} <i>/ 08</i></span>
       <button aria-label="Projeto anterior" onClick={()=>next(-1)}><ArrowLeft/></button>
       <button aria-label="Próximo projeto" onClick={()=>next(1)}><ArrowRight/></button>
      </div>
     </div>
-    <div className="capture" onPointerDown={e=>{
+    <div className="story-title" aria-live="polite">
+      <span>0{step+1} / 06 · {steps[step]}</span>
+      <h3 key={step}>{titles[step]}</h3>
+    </div>
+    <div className="steps">{steps.map((name,i)=><button key={name} aria-label={`Etapa ${i+1}, ${name}`} aria-current={step===i?'step':undefined} onClick={()=>jump(i)}/>)}</div>
+    <div className="capture"  onPointerDown={e=>{
       if(!e.isPrimary||e.button!==0)return
       if(e.isTrusted)e.currentTarget.setPointerCapture(e.pointerId)
       pointer.current={x:e.clientX,y:e.clientY}
@@ -94,10 +127,11 @@ export function Work({onReference}:{onReference:(name:string)=>void}) {
        {index===5&&<figcaption>Kodava</figcaption>}
        {(index===1||index===5)&&<small>Capa ilustrada</small>}
       </figure>
+      {step===2&&<span className="flow">{flow}</span>}
     </div>
     <div className="caption" aria-live="polite" aria-atomic="true">
-     <div key={index}><span>{project.type}</span><h3>{project.name}</h3></div>
-     <p>{project.work} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Ver site <ArrowUpRight size={16}/></a>}</p>
+     <div key={index}><span>{project.type}</span><strong>{project.name}</strong></div>
+     <p>{copy[step]} {project.url&&<a target="_blank" rel="noreferrer" href={project.url}>Ver site <ArrowUpRight size={16}/></a>}</p>
      <a className="reference" href="#contato" onClick={()=>onReference(project.name)}>Usar como referência <ArrowDownRight size={19}/></a>
     </div>
     <div className="strip">
@@ -130,7 +164,7 @@ export function Film(){
    <div className="film">
     <img loading="lazy" decoding="async" className="room" src="./interior-1200.webp" alt="Interior de barbearia com poltronas e espelhos"/>
     <img loading="lazy" decoding="async" className="cut" src="./fade-1200.webp" alt="Barbeiro fazendo o acabamento do corte"/>
-    <h2 className="film-copy">{'Da busca ao primeiro contato.'.split(' ').map(t=><span className="word" key={t}>{t} </span>)}</h2>
+    <h2 className="film-copy">{'Do corte ao horário marcado.'.split(' ').map(t=><span className="word" key={t}>{t} </span>)}</h2>
    </div>
  </section>
 }
@@ -144,7 +178,7 @@ export function Compare() {
           O que muda <span className="editorial">com um site?</span>
         </h2>
         <p>
-          Quem procura a barbearia consegue marcar um corte? Arraste a divisão para comparar.
+          O cliente encontrou a barbearia, mas como marca um corte? Arraste para ver o caminho até o agendamento.
         </p>
       </div>
       <div className="comparison">

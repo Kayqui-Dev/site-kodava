@@ -8,27 +8,27 @@ import {projects} from './projects'
 const questions = [
   [
     'Quanto custa um site da Kodava?',
-    'De R$ 1.200 a R$ 2.000. Conte o que você precisa para receber um orçamento pelo WhatsApp.',
+    'De R$ 1.200 a R$ 2.000. O valor varia conforme as páginas e funções do site. Peça uma proposta pelo WhatsApp.',
   ],
   [
-    'O que posso mostrar no meu site?',
-    'Seus serviços, fotos, localização e formas de atendimento. O botão de WhatsApp leva o cliente direto à conversa.',
+    'Já uso o Instagram. Por que ter um site?',
+    'Quem chega pelo Instagram pode ir da bio direto aos serviços, fotos e contato, sem procurar informações em posts antigos.',
   ],
   [
-    'Já tenho Instagram. Pra que ter um site?',
-    'Com um link, o cliente vê o que você oferece e como pedir um orçamento, sem precisar procurar entre as publicações.',
+    'O que preciso enviar para começar?',
+    'Conte o que você vende e como recebe pedidos. Se tiver fotos, logo ou um site de referência, envie também.',
   ],
   [
-    'Como acompanho a criação?',
-    'Primeiro conversamos sobre sua empresa. Você vê a proposta visual e aprova o site antes da publicação.',
+    'Vou poder revisar antes de publicar?',
+    'Sim. Você confere os textos, as imagens e os botões de contato no celular e no computador antes de aprovar.',
   ],
   [
-    'Quanto tempo leva para ficar pronto?',
-    'O prazo depende do tamanho do site. Na conversa pelo WhatsApp você recebe o prazo fechado do seu projeto antes de fechar.',
+    'Qual é o prazo de entrega?',
+    'Depende das páginas, das funções e do material disponível. Combinamos o prazo na proposta, antes da contratação.',
   ],
   [
     'Domínio e hospedagem estão incluídos?',
-    'Domínio e hospedagem são combinados no orçamento, com os valores de renovação explicados antes de fechar. Sem surpresa depois.',
+    'A inclusão depende da proposta. Antes de fechar, explicamos o que está coberto e quanto custa renovar cada serviço.',
   ],
 ]
 export function Questions() {
@@ -75,7 +75,7 @@ export function Contact({reference,setReference,goal,choose}:Order){
  const message='Olá, Kodava! Quero um orçamento para '+(company.trim()?'o site da empresa '+company.trim():'um site')+'.'+(goal>=0?' Meu objetivo é '+goals[goal].goal+'.':' Gostaria de ajuda para escolher o tipo de site.')+(reference?' Gostei do projeto '+reference+' e quero usá-lo como referência.':'')
  return <section className="contact">
    <div className="wrap section">
-    <h2 data-reveal>Monte <span className="editorial">seu pedido.</span></h2>
+    <h2 data-reveal>Peça seu <span className="editorial">orçamento.</span></h2>
     <div className="split">
      <div className="choices">
       <fieldset>
@@ -97,8 +97,8 @@ export function Contact({reference,setReference,goal,choose}:Order){
        </select>
       </label>
       <p className="preview" aria-live="polite" aria-label="Prévia da mensagem">{message}</p>
-      <WhatsApp message={message} label="Abrir no WhatsApp"/>
-      <small>Você revisa e envia no WhatsApp.<br/>(11) 91909-1969</small>
+      <WhatsApp message={message} label="Ir para o WhatsApp"/>
+      <small>Revise a mensagem e toque em enviar.<br/>(11) 91909-1969</small>
      </div>
     </div>
    </div>

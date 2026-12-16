@@ -1,3 +1,4 @@
+import { Journey } from './Journey'
 import { chapterNumber, readProgress } from './chapters'
 import { Tide } from './Tide'
 import { Scene } from './Camera'
@@ -186,13 +187,13 @@ function Hero() {
       <div className="wrap stage">
         <div className="pitch">
           <h1>
-            <Words text="Sites que" />
+            <Words text="Sites para" />
             <span className="editorial">
-              <Words text="trazem clientes." />
+              <Words text="vender mais." />
             </span>
           </h1>
           <div className="offer">
-          <p>Criamos sites sob medida para pequenas empresas receberem pedidos pelo WhatsApp.</p>
+          <p>Cansou de explicar tudo no WhatsApp? Seu site mostra o serviço. O cliente já chega com o pedido.</p>
           <div className="actions">
             <a className="cta" target="_blank" rel="noreferrer" href="https://wa.me/5511919091969?text=Ol%C3%A1%2C%20Kodava!%20Quero%20um%20or%C3%A7amento%20para%20um%20site.">Pedir orçamento no WhatsApp <ArrowDownRight size={20}/></a>
             <a href="#projetos" className="explore">
@@ -230,7 +231,7 @@ export function App() {
         <Scene id="brutus"><Film /></Scene>
         <Scene id="comparar"><Compare /></Scene>
         <Scene id="solucoes"><Solutions choose={choose}/></Scene>
-        <Scene id="processo"><Process/></Scene>
+        <Scene id="processo"><Process/><Journey/></Scene>
         <Scene id="duvidas"><Questions /></Scene>
         <Scene id="contato"><Contact reference={reference} setReference={setReference} goal={goal} choose={choose}/></Scene>
       </main>

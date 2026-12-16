@@ -1,0 +1,60 @@
+#projetos {scroll-margin-top:0}
+.js .work {height:430svh}
+.work .reel {
+ position:sticky;top:0;height:100svh;padding:94px 4vw 24px;
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.6svh;
+ background-image:radial-gradient(ellipse at 50% 44%,#ffffff16,transparent 65%);
+ transition:background-color .65s;
+}
+#projetos .work-tools {flex-direction:row;align-items:center}
+#projetos .work-tools h2 {font-size:clamp(27px,3vw,48px)}
+.story-title {text-align:center}
+.story-title span {color:var(--accent);font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.story-title h3 {font:italic 600 min(8svh,8vw)/1.05 var(--serif);letter-spacing:-.045em;animation:rise .45s var(--ease)}
+.reel .capture {
+ height:100%;min-height:0;width:min(70vw,95svh);margin:auto;
+ border:1px solid #ffffff45;box-shadow:0 18px 55px #0004;
+ transition:transform .65s var(--ease);
+}
+.reel .capture figure img {animation:none;scale:1;transition:scale .8s var(--ease),filter .55s}
+.reel[data-step="1"] img:not(.strip img) {filter:grayscale(.9) brightness(.72)}
+.reel[data-step="2"] .capture {transform:perspective(1300px) rotateY(-12deg) scale(.9)}
+.reel[data-step="3"] figure img {scale:1.85}
+.reel[data-step="5"] .capture {transform:scale(.88)}
+.reel .caption {grid-template-columns:1fr 2fr auto;gap:3%;min-height:128px}
+.caption strong {display:block;font-size:clamp(20px,2vw,36px);letter-spacing:-.04em}
+.reel .caption p {font-size:16px;margin:0}
+.reel .strip,.steps {position:absolute;top:50%;transform:translateY(-50%);display:grid;grid-template-columns:auto;margin:0}
+.reel .strip {right:4vw;gap:1.25svh}
+.reel .strip button {width:min(7vw,9svh);height:5.5svh;min-height:0;aspect-ratio:auto}
+.steps {left:4vw}
+.steps button {width:44px;height:44px;display:grid;place-items:center}
+.steps button:before {content:'';width:8px;height:8px;background:#ffffff65;border-radius:50%}
+.steps button[aria-current]:before {background:var(--accent);outline:1px solid;outline-offset:6px}
+.reel[data-step="5"] .reference {background:var(--accent);color:#101829;border-radius:32px;padding-inline:14px}
+@media(max-width:850px){
+ .work .reel {padding:82px 5vw 14px;grid-template-rows:44px auto minmax(0,1fr) 44px 42px auto;gap:1svh}
+ .story-title h3 {font-size:min(11vw,6svh)}
+ .reel .capture {width:100%}
+ .reel .steps,.reel .strip {position:static;transform:none;display:flex;justify-content:center}
+ .steps {grid-row:4}
+ .reel .strip {grid-row:5;gap:7px}
+ .reel .strip button {width:100%;height:100%}
+ .reel .caption {display:block;min-height:200px}
+ .caption strong {display:inline;margin-left:8px;font-size:17px}
+ .reel .caption p {font-size:15px;line-height:1.34;margin-top:5px}
+ .reel .reference {margin:0;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce),(max-height:670px){
+ .js .work {height:auto}
+ .work .reel {position:relative;height:auto;min-height:100svh}
+ .reel .capture {height:min(48svh,50vw)}
+ .reel .strip,.reel .steps {top:48%}
+}
+@media(prefers-reduced-motion:reduce){
+ .reel,.reel * {animation:none!important;transition:none!important}
+ .reel[data-step] .capture {transform:none}
+}
+.flow {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);border-radius:30px;padding:10px 16px;background:#091326eb;color:white;font-size:clamp(13px,1.2vw,18px);white-space:nowrap}
+.reel {grid-template-columns:minmax(0,1fr)}
+.reel .reference {grid-column:auto}

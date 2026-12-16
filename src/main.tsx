@@ -9,3 +9,5 @@ else createRoot(root).render(<App />)
 import './motion.css'
 import './showcase.css'
 import './tide.css'
+import './story.css'
+import './journey.css'
